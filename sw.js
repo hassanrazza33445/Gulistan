@@ -1,14 +1,20 @@
-/* Gulistan — offline cache (static files only; data always fresh) */
-const C = "gulistan-v2";
-const CORE = ["./", "index.html", "config.js", "assets/seed.js", "assets/db.js", "assets/lenis.min.js", "assets/rose.png", "assets/logo-full-light.png", "manifest.webmanifest"];
-self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
-self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
-self.addEventListener("fetch", (e) => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.endsWith("admin.html")) return;
-  if (/\.(webp|png|jpg|jpeg|svg|woff2?)$/.test(u.pathname)) {
-    e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then((res) => { const cp = res.clone(); caches.open(C).then((c) => c.put(e.request, cp)); return res; })));
-  } else {
-    e.respondWith(fetch(e.request).then((res) => { const cp = res.clone(); caches.open(C).then((c) => c.put(e.request, cp)); return res; }).catch(() => caches.match(e.request)));
-  }
+/* Gulistan — versioned public storefront cache; never cache API or admin data. */
+const CACHE = "gulistan-v3-luxury";
+const CORE = ["index.html","config.js","assets/seed.js","assets/db.js","assets/lenis.min.js","assets/rose.png","assets/logo-full-light.png","assets/icon-192.png","assets/icon-512.png","manifest.webmanifest","assets/scrub-bundle-400.webp","assets/kojic-400.webp","assets/herbal-oil.webp","assets/balm-cupcake.webp","assets/rose-water.webp"].map(p=>new URL(p,self.registration.scope).href);
+const HOME=CORE[0];
+self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("gulistan-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+async function save(req,res){if(res.ok && res.type==="basic"){try{const c=await caches.open(CACHE);await c.put(req,res.clone());}catch{}}return res;}
+self.addEventListener("fetch",e=>{
+ const req=e.request,u=new URL(req.url),base=new URL(self.registration.scope);
+ if(req.method!=="GET"||u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return;
+ const path=u.pathname.slice(base.pathname.length);
+ if(path==="admin.html"||path.startsWith("admin")||path.startsWith("supabase/")||u.search)return;
+ if(req.mode==="navigate" && (path===""||path==="index.html")){
+   e.respondWith(fetch(req).then(r=>save(HOME,r)).catch(async()=>await caches.match(HOME)||Response.error()));return;
+ }
+ if(/^assets\/[a-zA-Z0-9._/-]+\.(webp|png|jpg|jpeg|svg|woff2?)$/.test(path)){
+   e.respondWith(caches.match(req).then(r=>r||fetch(req).then(v=>save(req,v))));return;
+ }
+ if(CORE.includes(u.href))e.respondWith(fetch(req).then(r=>save(req,r)).catch(async()=>await caches.match(req)||Response.error()));
 });

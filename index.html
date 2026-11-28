@@ -681,6 +681,131 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .ptscard small{color:#B9B0A2;font-size:12px;display:block}
 .ptscard::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.12) 50%,transparent 65%);transform:translateX(-100%);animation:shine 4s ease-in-out infinite}
 .trk{display:flex;justify-content:space-between;align-items:center;padding:14px;background:var(--bg2);margin-top:14px;font-size:14px}
+
+/* GULISTAN LUXURY MOBILE 2.0 — desktop layout remains intact */
+.mobile-only,.lux-home{display:none}
+@media(max-width:1023px){
+  :root{--tab-h:68px}
+  body{font-size:14px;line-height:1.5}
+  .wrap{padding-left:16px;padding-right:16px}
+  .mobile-only{display:flex}
+  #ann{display:none}
+  .hbar{height:66px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
+  .hbar .logo{grid-column:2;grid-row:1;justify-self:center;gap:0;text-align:center}
+  .hbar .logo .r{display:none}
+  .hbar .logo b{font-size:25px;letter-spacing:.23em}
+  .hbar .logo small{font-size:12px;letter-spacing:.16em;margin-top:1px;text-transform:uppercase}
+  .hbar .mobile-menu{grid-column:1;grid-row:1;justify-self:start;width:44px;height:44px;align-items:center;justify-content:center}
+  .hbar .hicons{grid-column:3;grid-row:1;justify-self:end;gap:0}
+  .hbar .hicons>button{display:none}
+  .hbar .ib{width:44px;height:44px}
+  .lux-search-row{display:flex;padding:0 16px 10px;gap:8px;align-items:center}
+  .lux-search{flex:1;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 13px;background:var(--card);border:1px solid var(--line);border-radius:10px;text-align:left;color:var(--muted);font-size:13px}
+  .lux-search .i{width:19px;height:19px;color:var(--gold-d)}
+  .lux-search-row .ib{border:1px solid var(--line);border-radius:10px;width:44px;height:44px;background:var(--card)}
+  #view{min-height:65vh;padding-bottom:calc(var(--tab-h) + var(--safe-b) + 18px)}
+  #view[data-page="home"]{display:flex;flex-direction:column}
+  #view[data-page="home"]>.hero,#view[data-page="home"]>.desktop-collections{display:none}
+  #view[data-page="home"]>.stories{order:3}
+  #view[data-page="home"]>.trust{order:4}
+  #view[data-page="home"]>.lux-home{order:0}
+  #view[data-page="home"]>.home-best{order:1}
+  #view[data-page="home"]>.sec:not(.home-best),#view[data-page="home"]>.igcta,#view[data-page="home"]>footer,#view[data-page="home"]>.lux-install{order:5}
+  .lux-home{display:block;padding:8px 16px 0}
+  .lux-cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;padding:2px 0 12px}
+  .lux-cats::-webkit-scrollbar{display:none}
+  .lux-cat{flex:0 0 calc((100% - 24px)/4);min-width:68px;text-align:center;scroll-snap-align:start}
+  .lux-cat .photo{width:clamp(56px,17vw,78px);aspect-ratio:1;border-radius:50%;padding:3px;border:1px solid var(--gold-l);background:var(--card);margin:0 auto 6px;overflow:hidden}
+  .lux-cat img{width:100%;height:100%;object-fit:cover;border-radius:50%;background:var(--bg2)}
+  .lux-cat span{font-size:11px;line-height:1.2;display:block;color:var(--ink2)}
+  .lux-hero{position:relative;display:grid;grid-template-columns:55% 45%;min-height:184px;aspect-ratio:1.85;overflow:hidden;border-radius:14px;background:linear-gradient(115deg,#EEDFD2,#D6B5A5);color:#292520;isolation:isolate}
+  .lux-hero .copy{padding:16px 0 16px 16px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;position:relative;z-index:1}
+  .lux-hero .kicker{font-size:9px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;line-height:1.3}
+  .lux-hero h1{font:500 clamp(27px,7.7vw,48px)/.99 var(--serif);letter-spacing:-.025em;margin:8px 0 13px;overflow-wrap:anywhere}
+  .lux-hero h1 em{display:block;font-weight:500;color:#76523f}
+  .lux-hero .btn{height:38px;min-height:38px;padding:0 14px;border-radius:7px;font-size:11px;letter-spacing:.03em;background:#292520;color:#fff;border-color:#292520;text-transform:none}
+  .lux-hero .pic{position:relative;min-width:0;overflow:hidden}
+  .lux-hero .pic img{height:100%;width:100%;object-fit:cover;object-position:center}
+  .lux-hero .pic:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#e6cdbb35,transparent 20%);pointer-events:none}
+  .lux-hero .dots{position:static;justify-content:center;margin:8px 0 0}
+  .sec{padding-top:26px}
+  .sec-h{gap:8px;margin-bottom:12px;align-items:center}
+  .sec-h h2{font-size:28px;line-height:1.05;margin-top:3px}
+  .sec-h .eyebrow{font-size:9px;letter-spacing:.15em;gap:6px}
+  .sec-h .eyebrow:before{width:14px}
+  .link{font-size:11px;letter-spacing:0;text-transform:none;border:0;white-space:nowrap;font-weight:500}
+  .home-best .sec-h .eyebrow{display:none}
+  .home-best .hscroll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0;overflow:visible}
+  .home-best .hscroll .pc{width:auto;max-width:none;min-width:0}
+  .home-best .hscroll>.pc:nth-of-type(n+5){display:none}
+  .grid{gap:12px 10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pc{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:5px;overflow:hidden;box-shadow:0 3px 12px #29252008;min-width:0}
+  .pc-im{aspect-ratio:1.12;border-radius:8px}
+  .pc-b{padding:8px 5px 7px}
+  .pc-n{font-family:var(--sans);font-size:13px;line-height:1.25;font-weight:500;min-height:2.5em}
+  .pc-s{font-size:10px;margin-top:3px}
+  .price{gap:5px;margin-top:5px}
+  .price b{font-size:14px;font-weight:600}
+  .price s,.price .off{font-size:10px;letter-spacing:0}
+  .tag{top:6px;left:6px;border-radius:5px;font-size:8px;letter-spacing:.02em;padding:4px 6px}
+  .heart{top:4px;right:4px;width:34px;height:34px}
+  .heart svg{width:17px;height:17px}
+  .qadd{width:36px;height:36px;right:5px;bottom:5px;border-radius:8px}
+  .hscroll{margin:0 -16px;padding-left:16px;padding-right:16px;scroll-padding:16px;gap:10px}
+  .hscroll .pc{width:calc((100vw - 44px)/2);max-width:240px}
+  .stories{margin-top:22px;padding-bottom:8px}
+  .trust{margin:18px 0 0;padding:8px 0}
+  .trust .marq span{font-size:15px}
+  .tabs{background:var(--card);box-shadow:0 -4px 24px #2925200c}
+  .tabs a{font-size:10px;letter-spacing:0;text-transform:none;gap:4px;font-weight:500;min-height:44px}
+  .tabs a svg{width:23px;height:23px}
+  .tabs a.on{color:var(--gold-d)}
+  .tabs .ind{height:2px;border-radius:4px}
+  .btn{border-radius:9px;letter-spacing:.045em;font-size:12px;height:48px}
+  .ph{padding-top:18px;padding-bottom:16px}
+  .ph h1{font-size:36px}
+  .gal{margin:0 -16px;border-radius:0 0 16px 16px;overflow:hidden}
+  .gal .track>div{aspect-ratio:1.06}
+  .pp{gap:16px}
+  .pinfo h1{font-size:31px}
+  .pinfo .price b{font-size:23px}
+  .pdesc{font-size:15px;margin-top:12px}
+  .bens{margin-top:12px}
+  .bens span,.save{border-radius:6px}
+  .acc{margin-top:18px}
+  .acc summary{padding:15px 0;letter-spacing:.07em}
+  .buybar{padding:10px 16px calc(10px + var(--safe-b))}
+  .qty{border-radius:9px;overflow:hidden}
+  .blk,.sum,.freebar,.gift,.bpick,.ptscard,.prof,.menu,.trk,.pay label,.paydet,.coupon{border-radius:12px}
+  .blk,.sum{padding:15px;margin-bottom:12px}
+  .blk h3{margin-bottom:12px}
+  .f input,.f select,.f textarea{border-radius:8px;font-size:16px;height:48px}
+  .f textarea{height:auto}
+  .f label{letter-spacing:.08em;font-size:11px}
+  .ci{grid-template-columns:72px 1fr;gap:12px;padding:12px 0}
+  .ci .im{border-radius:8px}
+  .ci .nm{font-size:17px}
+  .sheet{border-radius:18px 18px 0 0}
+  .qband,.deal,.rit,.story .im{border-radius:12px;overflow:hidden}
+  .qband{padding:22px}
+  .qband h3,.deal h3{font-size:31px}
+  .lux-menu{display:grid;gap:8px}
+  .lux-menu a,.lux-menu button{min-height:48px;display:flex;align-items:center;gap:12px;padding:0 12px;text-align:left;border:1px solid var(--line);border-radius:9px;background:var(--card)}
+  .lux-menu .i{width:20px;height:20px;color:var(--gold-d)}
+  .lux-install{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:20px 16px 0;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+  .lux-install b{display:block;font-size:14px}.lux-install small{color:var(--muted);font-size:11px}
+  .lux-install .btn{height:42px;padding:0 12px;white-space:nowrap}
+  .lux-install[hidden]{display:none}
+  #view.enter{animation-duration:.22s}
+  [data-r]{opacity:1;transform:none;transition:none}
+  .wa{width:44px;height:44px;right:12px}
+  #splash .rose{animation-duration:.45s;animation-delay:0s}
+  #splash .word span{animation-duration:.35s;animation-delay:0s!important}
+  #splash .ur,#splash .bar i{animation-duration:.4s;animation-delay:0s}
+}
+@media(max-width:360px){.lux-hero .copy{padding-left:12px}.lux-hero h1{font-size:26px}.lux-hero{min-height:166px}.lux-cat{min-width:63px}}
+@media(display-mode:standalone){.lux-install{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -696,6 +821,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 
 <header class="top" id="top">
   <div class="wrap hbar">
+    <button class="mobile-only mobile-menu ib" onclick="luxMenu()" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h16"/></svg></button>
     <a href="#/" class="logo" aria-label="Gulistan home"><span class="r"></span><span><b>GULISTAN</b><small>by AJ</small></span></a>
     <nav class="hnav" id="hnav">
       <a href="#/shop" data-nav="shop">Shop</a>
@@ -712,6 +838,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
       <a class="ib" href="#/cart" id="bagBtn" aria-label="Bag"><svg class="i"><use href="#i-bag"/></svg><span class="badge-n" id="bagN"></span></a>
     </div>
   </div>
+  <div class="mobile-only lux-search-row"><button class="lux-search" onclick="openSearch()" aria-label="Search products"><svg class="i"><use href="#i-search"/></svg><span>Discover your beauty ritual</span></button><a class="ib" href="#/wishlist" aria-label="Wishlist"><svg class="i"><use href="#i-heart"/></svg></a></div>
 </header>
 
 <main id="view"></main>
@@ -806,9 +933,9 @@ const starStr = (v) => { const f = Math.round(v); return `<span class="stars">${
 const loyalty = () => settings().loyalty || {};
 
 /* ════════════ BOOT ════════════ */
-const splashMin = new Promise((r) => setTimeout(r, sessionStorage.getItem("gl_seen") ? 300 : 1900));
+const splashMin = new Promise((r) => setTimeout(r, matchMedia("(max-width:1023px)").matches ? (sessionStorage.getItem("gl_seen") ? 100 : 500) : (sessionStorage.getItem("gl_seen") ? 300 : 1900)));
 async function boot() {
-  if (localStorage.getItem("gl_theme") === "dark") document.body.classList.add("dark");
+  if (localStorage.getItem("gl_theme") === "dark") { document.body.classList.add("dark"); $('meta[name="theme-color"]').content = "#14110E"; }
   window.addEventListener("hashchange", route);
   route();
   try { S.store = await DB.loadStore(); } catch (e) { console.error(e); S.store = await (async () => { const s = GULISTAN_SEED; return { settings: s.settings, categories: s.categories, products: s.products.filter((p) => p.active) }; })(); toast("Offline — showing saved catalogue"); }
@@ -816,7 +943,7 @@ async function boot() {
   S.cart = S.cart.filter((c) => P(c.id));
   applyChrome(); updateBadges(); route(true);
   await splashMin; $("#splash").classList.add("out"); sessionStorage.setItem("gl_seen", 1);
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(e => console.warn("PWA registration:", e));
 }
 
 function applyChrome() {
@@ -827,7 +954,7 @@ function applyChrome() {
 }
 
 /* ════════════ ROUTER ════════════ */
-let lastRoute = "";
+let lastRoute = null;
 const scrollMem = {};
 function route(force) {
   const h = location.hash.replace(/^#\/?/, "") || "";
@@ -838,6 +965,7 @@ function route(force) {
   lastRoute = h;
   closeSheets(); closeSearch(true); hideAdded(); if (typeof closeLB === "function" && $("#lb.on")) closeLB();
   const v = $("#view");
+  v.dataset.page = page || "home";
   const map = { "": home, shop: () => shop(a), p: () => product(a), cart, checkout, success: () => success(a), orders, track: () => track(a, b), review: () => reviewPage(a, b), account, wishlist, story, faq };
   (map[page] || home)();
   if (!sameView) { v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); scrollToY(scrollMem[h] && page === "shop" ? scrollMem[h] : 0); }
@@ -887,7 +1015,15 @@ function home() {
   const trust = (st.trust || []).map((t) => `<span>${esc(t)}</span>`).join("");
   const stories = st.stories || [], seen = ls.get("gl_seen_st", []);
   const recent = S.recent.map(P).filter(Boolean).slice(0, 8);
+  const catOrder = ["body-scrubs","hair-care","lip-care","skin-care","mini-scrubs","deals"];
+  const mobileCats = [...cats].sort((a,b) => (catOrder.includes(a.id) ? catOrder.indexOf(a.id) : 99) - (catOrder.includes(b.id) ? catOrder.indexOf(b.id) : 99));
+  const catLabels = {"body-scrubs":"Scrubs","hair-care":"Hair oil","lip-care":"Lip care","skin-care":"Rose water","mini-scrubs":"Mini scrubs","deals":"Bundles"};
+  const defaultHero = !hero.title || hero.title === GULISTAN_SEED.settings.hero.title;
   render(`
+  <section class="lux-home" aria-label="Shop collections and featured products">
+    <div class="lux-cats" data-lenis-prevent>${mobileCats.map(c => `<a class="lux-cat" href="#/shop/${esc(c.id)}"><div class="photo"><img src="${esc(c.image)}" alt="" loading="lazy"/></div><span>${esc(catLabels[c.id] || c.name)}</span></a>`).join("")}</div>
+    <div class="lux-hero"><div class="copy"><span class="kicker">${defaultHero ? "Handcrafted beauty" : esc(hero.eyebrow || "Handcrafted beauty")}</span><h1>${defaultHero ? "Naturally" : esc(hero.title)}<em>${defaultHero ? "Beautiful." : esc(hero.highlight || "")}</em></h1><a class="btn dark" href="#/shop">Shop now ${ico("chev")}</a></div><div class="pic"><img src="${esc(hero.image || "assets/scrub-bundle-400.webp")}" alt="Gulistan beauty products" fetchpriority="high"/></div></div>
+  </section>
   ${stories.length ? `<div class="stories" data-lenis-prevent>${stories.map((x, i) => `<button class="sty ${seen.includes(x.title + x.image) ? "seen" : ""}" style="animation-delay:${0.2 + i * 0.06}s" onclick="openStory(${i})"><div class="rg"><i style="background-image:url('${esc(x.image)}')"></i></div><span>${esc(x.title)}</span></button>`).join("")}</div>` : ""}
   <section class="wrap hero">
     <div>
@@ -902,12 +1038,12 @@ function home() {
   </section>
   <div class="trust"><div class="marq">${trust}${trust}${trust}</div></div>
 
-  <section class="wrap sec">
+  <section class="wrap sec desktop-collections">
     <div class="sec-h" data-r><div><div class="eyebrow">Collections</div><h2>Shop by <em>ritual</em></h2></div><a class="link" href="#/shop">View all</a></div>
     <div class="hscroll">${S.loading ? skelCards(4).replace(/<div><div/g, '<div class="cat"><div') : cats.map((c, i) => `<a class="cat" href="#/shop/${c.id}" data-r style="--d:${i * 0.07}s"><div class="im"><img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy"/></div><div class="t">${esc(c.name)}</div><div class="c">${counts[c.id] || 0} products</div></a>`).join("")}</div>
   </section>
 
-  <section class="wrap sec">
+  <section class="wrap sec home-best">
     <div class="sec-h" data-r><div><div class="eyebrow">Most loved</div><h2>Best <em>sellers</em></h2></div><a class="link" href="#/shop">Shop all</a></div>
     <div class="hscroll">${S.loading ? skelCards(4) : best.map(card).join("")}</div>
   </section>
@@ -940,6 +1076,7 @@ function home() {
 
   <section class="igcta" data-r><div class="eyebrow">Follow the garden</div><h3 class="serif">@gulistan_by_aj</h3>
     <a class="btn line" href="${esc(st.store?.instagram || "#")}" target="_blank" rel="noopener">${ico("ig")} Instagram</a></section>
+  <div class="mobile-only lux-install" ${isInstalled() ? "hidden" : ""}><div><b>Gulistan on your phone</b><small>Shop directly from your home screen</small></div><button class="btn dark" onclick="installApp()">Install app</button></div>
   ${footer()}`);
   const c = $("[data-count]"); if (c) countUp(c, +c.dataset.count, "%");
 }
@@ -1309,7 +1446,10 @@ async function track(no, phone) {
 function fmtDate(d, time) { if (!d) return ""; const x = new Date(d); return x.toLocaleDateString("en-PK", { day: "numeric", month: "short", year: time ? undefined : "numeric" }) + (time ? ", " + x.toLocaleTimeString("en-PK", { hour: "numeric", minute: "2-digit" }) : ""); }
 
 /* ════════════ ACCOUNT ════════════ */
+function isInstalled() { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
+function luxMenu() { sheet(`<h3>Gulistan by AJ</h3><div class="lux-menu"><a href="#/shop" onclick="closeSheets()">${ico("grid")} Shop all</a><a href="#/wishlist" onclick="closeSheets()">${ico("heart")} Wishlist</a><a href="#/orders" onclick="closeSheets()">${ico("box")} My orders</a><a href="#/account" onclick="closeSheets()">${ico("user")} Profile & Rose Points</a><a href="#/story" onclick="closeSheets()">${ico("leaf")} Our story</a>${isInstalled() ? "" : `<button onclick="closeSheets();installApp()">${ico("dl")} Install app</button>`}</div>`); }
 let deferredInstall = null;
+window.addEventListener("appinstalled", () => { deferredInstall = null; document.querySelector(".lux-install")?.setAttribute("hidden",""); toast("Gulistan installed"); });
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
 function account() {
   const pr = S.profile, st = settings().store || {};
@@ -1337,7 +1477,8 @@ function toggleTheme() {
   $('meta[name="theme-color"]').content = d ? "#14110E" : "#F9F6EF"; $("#thBtn")?.classList.toggle("on", d);
 }
 async function installApp() {
-  if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; return; }
+  if (isInstalled()) { toast("Gulistan is already installed"); return; }
+  if (deferredInstall) { const p = deferredInstall; deferredInstall = null; try { await p.prompt(); await p.userChoice; return; } catch(e) { console.warn("Install prompt:", e); } }
   sheet(`<h3>Install Gulistan</h3><p class="muted" style="margin-bottom:14px">Add Gulistan to your home screen for an app-like experience.</p>
   <p><b>iPhone:</b> tap the Share button in Safari, then <b>Add to Home Screen</b>.</p><p style="margin-top:10px"><b>Android:</b> tap the ⋮ menu in Chrome, then <b>Install app</b>.</p>
   <button class="btn dark block" style="margin-top:20px" onclick="closeSheets()">Got it</button>`);
