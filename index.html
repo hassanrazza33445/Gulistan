@@ -1955,10 +1955,10 @@ function ckRecalc() { const c = cartCalc($("#c-city").value); $("#ckSum").innerH
 async function loadPts(fresh) {
   const ph = ($("#c-phone")?.value || S.profile.phone || "").trim(); if (!loyalty().enabled || ph.replace(/\D/g, "").length < 10) { S.pts = null; drawPts(); return; }
   try { S.pts = await DB.getPoints(ph); } catch (e) { S.pts = null; }
-  if (fresh) S.usePts = false; if ($("#ckSum")) ckRecalc();
+  if (fresh || S.pts?.verification_required) S.usePts = false; if ($("#ckSum")) ckRecalc();
 }
 function drawPts() {
-  const w = $("#ptsWrap"); if (!w) return; const L = loyalty(), b = S.pts?.balance || 0;
+  const w = $("#ptsWrap"); if (!w) return; const L = loyalty(), b = S.pts?.balance || 0;if(S.pts?.verification_required){w.innerHTML=`<div class="ptsbox"><span class="rz"></span><div><b>Rose Points</b><small>Phone verification is required before redemption.</small></div></div>`;return;}
   if (b <= 0) { w.innerHTML = `<div class="ptsbox" style="cursor:default"><span class="rz"></span><div><b>Rose Points</b><small>Earn ${L.earn_per_100}% back as points on every order · 1 point = Rs ${L.point_value}</small></div></div>`; return; }
   const can = b >= (L.min_redeem || 0);
   w.innerHTML = `<div class="ptsbox ${S.usePts ? "on" : ""}" onclick="${can ? "S.usePts=!S.usePts;ckRecalc()" : ""}"><span class="rz"></span><div style="flex:1"><b>${b} Rose Points · ${rs(b * (L.point_value || 1))}</b><small>${can ? (S.usePts ? "Applied to this order" : "Tap to use them on this order") : `Collect ${L.min_redeem} points to redeem`}</small></div>${can ? '<span class="tog' + (S.usePts ? " on" : "") + '"></span>' : ""}</div>`;
@@ -2028,11 +2028,12 @@ function orderCard(o, i) {
     ${o.status !== "cancelled" ? `<div class="mini">${STATUS.map((_, j) => `<i class="${j <= idx ? "on" : ""}" style="--x:${j}"></i>`).join("")}</div>` : ""}</a>`;
 }
 async function track(no, phone) {
+  const requestRoute=lastRoute;
   no = decodeURIComponent(no || ""); phone = decodeURIComponent(phone || "");
   if (!no || !phone) return orders();
   render(`<section class="wrap"><div class="ph"><a class="ib" href="#/orders" aria-label="Back">${ico("back")}</a><div class="eyebrow" style="margin-top:6px">Track order</div><h1>${esc(no)}</h1></div><div class="skel" style="height:260px"></div></section>`);
   let o = null; try { o = await DB.trackOrder(no, phone); } catch (e) {}
-  if (lastRoute !== "track/"+encodeURIComponent(no)+"/"+encodeURIComponent(phone) && lastRoute!== "track/"+no+"/"+phone) return;
+  if (lastRoute !== requestRoute) return;
   if (!o) return render(`<section class="wrap"><div class="empty"><div class="r"></div><h3>Order not found</h3><p>Check the order number and phone number.</p><a class="btn dark" href="#/orders">Try again</a></div></section>`);
   const cancelled = o.status === "cancelled", idx = STATUS.indexOf(o.status);
   const at = (s) => (o.history || []).find((h) => h.status === s)?.at;
@@ -2132,7 +2133,7 @@ function doSearch(v) {
   if (!q) { $("#res").innerHTML = `<div class="eyebrow">Popular searches</div><div class="pops">${["Scrub", "Coffee", "Hair oil", "Lip balm", "Rose water", "Bundle", "Turmeric"].map((t) => `<button class="chip" onclick="$('#q').value='${t}';doSearch('${t}')">${t}</button>`).join("")}</div>
     <div class="eyebrow" style="margin-top:30px">Trending</div>${all.filter((p) => p.featured).slice(0, 5).map(sRow).join("")}`; return; }
   const terms=q.split(/\s+/);const r=all.filter(p=>{const hay=[p.name,p.short,p.description,p.category_id,p.size].filter(Boolean).join(" ").toLowerCase();return terms.every(t=>hay.includes(t));});
-  $("#res").innerHTML = r.length ? r.map(sRow).join("") : `<div class="empty"><div class="r"></div><h3>No results</h3><p>Try "scrub", "oil" or "balm".</p></div>`;
+  $("#res").innerHTML = r.length ? `<div class="eyebrow">${r.length} result${r.length===1?"":"s"}</div>`+r.map(sRow).join("") : `<div class="empty"><div class="r"></div><h3>No results</h3><p>Try "scrub", "oil" or "balm".</p></div>`;
 }
 const sRow = (p, i) => `<a class="sr" href="#/p/${p.id}" style="animation-delay:${i * 0.04}s"><img src="${esc(p.images?.[0] || "")}" alt=""/><div style="flex:1"><div class="n">${esc(p.name)}</div><small>${esc(p.size || "")}</small></div><b style="font-weight:500">${rs(p.price)}</b></a>`;
 function sheet(html) {
@@ -2297,10 +2298,11 @@ function reviewsBlock(p) {
 const rvCard = (x) => `<div class="rv-card"><div class="who"><span><b style="font-weight:500">${esc(x.name || "Customer")}</b>${x.city ? ` <span class="muted">· ${esc(x.city)}</span>` : ""}</span><span class="muted">${fmtDate(x.created_at)}</span></div>
   <div style="display:flex;align-items:center;gap:10px;margin-top:4px">${starStr(x.rating)}${x.verified ? `<span class="vb">✓ Verified purchase</span>` : ""}</div>${x.body ? `<p>${esc(x.body)}</p>` : ""}</div>`;
 async function reviewPage(no, phone) {
+  const requestRoute=lastRoute;
   no = decodeURIComponent(no || ""); phone = decodeURIComponent(phone || "");
   render(`<section class="wrap"><div class="ph"><div class="eyebrow">Your review</div><h1>Rate your <em>glow</em></h1></div><div class="skel" style="height:220px"></div></section>`);
   let o = null; try { o = await DB.trackOrder(no, phone); } catch (e) {}
-  if (lastRoute !== "review/"+encodeURIComponent(no)+"/"+encodeURIComponent(phone) && lastRoute!== "review/"+no+"/"+phone) return;
+  if (lastRoute !== requestRoute) return;
   if (!o) return render(`<section class="wrap"><div class="empty"><div class="r"></div><h3>Order not found</h3><p>Please open the link from your WhatsApp message again.</p></div></section>`);
   if (o.status !== "delivered") return render(`<section class="wrap"><div class="empty"><div class="r"></div><h3>Almost there</h3><p>You can review once your order is delivered.</p><a class="btn dark" href="#/track/${esc(no)}/${esc(phone)}">Track order</a></div></section>`);
   const done = ls.get("gl_reviewed", []), items = [...new Map(o.items.map((i) => [i.product_id, i])).values()];

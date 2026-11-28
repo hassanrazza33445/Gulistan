@@ -99,6 +99,8 @@ create table if not exists public.orders (
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
+alter table public.orders add column if not exists request_id uuid;
+create unique index if not exists orders_request_id_idx on public.orders(request_id) where request_id is not null;
 create index if not exists orders_created_idx on public.orders(created_at desc);
 create index if not exists orders_phone_idx on public.orders(phone);
 
@@ -205,8 +207,8 @@ language sql stable security definer set search_path = public as $$
 $$;
 create or replace function public.get_points(p_phone text) returns jsonb
 language sql stable security definer set search_path = public as $$
-  select jsonb_build_object('balance', public.points_balance(p_phone),
-    'pending', coalesce((select sum(points_earned) from public.orders where public.phone_key(phone) = public.phone_key(p_phone) and status in ('pending','confirmed','shipped')), 0));
+  select case when auth.uid() is not null and exists(select 1 from auth.users u where u.id=auth.uid() and u.phone_confirmed_at is not null and public.phone_key(u.phone)=public.phone_key(p_phone)) then jsonb_build_object('balance', public.points_balance(p_phone),
+    'pending', coalesce((select sum(points_earned) from public.orders where public.phone_key(phone) = public.phone_key(p_phone) and status in ('pending','confirmed','shipped')), 0)) else jsonb_build_object('balance',0,'pending',0,'verification_required',true) end;
 $$;
 
 -- ── RPC: place order (prices re-calculated on the server) ─────────
@@ -222,16 +224,30 @@ declare
   pay text := coalesce(p->>'payment_method', 'cod');
   loyalty jsonb; want_pts int := greatest(0, coalesce((p->>'points')::int, 0)); pts_used int := 0; pts_disc numeric := 0; pts_earned int := 0;
   o public.orders;
+  rid uuid := nullif(p->>'request_id','')::uuid;
+  paysettings jsonb;
 begin
+  if rid is not null then
+    perform pg_advisory_xact_lock(hashtextextended(rid::text,0));
+    select * into o from public.orders where request_id=rid;
+    if found then
+      if public.phone_key(o.phone) <> public.phone_key(p#>>'{customer,phone}') then raise exception 'Invalid order request'; end if;
+      return to_jsonb(o) - 'admin_note';
+    end if;
+  end if;
+  if length(regexp_replace(coalesce(p#>>'{customer,phone}',''),'\D','','g')) < 10 or length(trim(coalesce(p#>>'{customer,address}',''))) < 6 or trim(coalesce(p#>>'{customer,city}',''))='' then raise exception 'Complete delivery details'; end if;
+  select value into paysettings from public.settings where key='payments';
+  if not ( (pay='cod' and coalesce((paysettings->>'cod')::boolean,true)) or (pay='easypaisa' and coalesce((paysettings#>>'{easypaisa,enabled}')::boolean,false) and coalesce(paysettings#>>'{easypaisa,number}','')<>'') or (pay='bank' and coalesce((paysettings#>>'{bank,enabled}')::boolean,false) and (coalesce(paysettings#>>'{bank,account}','')<>'' or coalesce(paysettings#>>'{bank,iban}','')<>'')) ) then raise exception 'Payment method unavailable'; end if;
   if coalesce(trim(p#>>'{customer,name}'), '') = '' or coalesce(trim(p#>>'{customer,phone}'), '') = '' then
     raise exception 'Name and phone are required';
   end if;
   if jsonb_array_length(coalesce(p->'items', '[]'::jsonb)) = 0 then raise exception 'Your bag is empty'; end if;
 
   for it in select * from jsonb_array_elements(p->'items') loop
-    select * into prod from public.products where id = it->>'product_id' and active;
+    select * into prod from public.products where id = it->>'product_id' and active for update;
     if not found then raise exception 'A product in your bag is no longer available'; end if;
-    qty := greatest(1, least(50, coalesce((it->>'qty')::int, 1)));
+    qty := (it->>'qty')::int;
+    if qty is null or qty < 1 or qty > 20 then raise exception 'Invalid quantity'; end if;
     if prod.stock is not null and prod.stock < qty then raise exception '% is out of stock', prod.name; end if;
 
     sel_list := '[]'::jsonb;
@@ -239,7 +255,12 @@ begin
       sel_total := 0;
       for sel in select * from jsonb_array_elements(coalesce(it->'selections', '[]'::jsonb)) loop
         if not (prod.bundle->'options') ? (sel->>'product_id') then raise exception 'Invalid bundle selection'; end if;
-        select * into sub_prod from public.products where id = sel->>'product_id';
+        select * into sub_prod from public.products where id = sel->>'product_id' and active for update;
+        if not found or coalesce((sel->>'qty')::int,0)<=0 then raise exception 'Invalid bundle selection'; end if;
+        if sub_prod.stock is not null then
+          if sub_prod.stock < (sel->>'qty')::int * qty then raise exception '% is out of stock',sub_prod.name; end if;
+          update public.products set stock=stock-(sel->>'qty')::int*qty where id=sub_prod.id;
+        end if;
         sel_total := sel_total + coalesce((sel->>'qty')::int, 0);
         sel_list := sel_list || jsonb_build_object('product_id', sub_prod.id, 'name', sub_prod.name, 'qty', (sel->>'qty')::int);
       end loop;
@@ -257,16 +278,19 @@ begin
   if gift then select coalesce(price, 50) into gift_fee from public.products where id = 'gift-bag'; gift_fee := coalesce(gift_fee, 50); end if;
 
   if coupon_code is not null then
+    perform 1 from public.coupons where upper(code)=upper(coupon_code) for update;
     coupon := public.validate_coupon(coupon_code, subtotal);
     if (coupon->>'valid')::boolean then
       discount := (coupon->>'discount')::numeric;
       update public.coupons set uses = uses + 1 where upper(code) = upper(coupon_code);
-    else coupon_code := null; end if;
+    else raise exception '%', coupon->>'message'; end if;
   end if;
 
   select value into loyalty from public.settings where key = 'loyalty';
   if coalesce((loyalty->>'enabled')::boolean, false) then
     if want_pts > 0 then
+      if auth.uid() is null or not exists(select 1 from auth.users u where u.id=auth.uid() and u.phone_confirmed_at is not null and public.phone_key(u.phone)=public.phone_key(p#>>'{customer,phone}')) then raise exception 'Verify your phone before redeeming points'; end if;
+      perform pg_advisory_xact_lock(hashtextextended('points:'||public.phone_key(p#>>'{customer,phone}'),0));
       if want_pts < coalesce((loyalty->>'min_redeem')::int, 0) then raise exception 'Minimum % points to redeem', loyalty->>'min_redeem'; end if;
       if want_pts > public.points_balance(p#>>'{customer,phone}') then raise exception 'Not enough points'; end if;
       pts_used := want_pts;
@@ -282,10 +306,10 @@ begin
   free_over := coalesce((dsettings->>'free_over')::numeric, 0);
   if free_over > 0 and (subtotal - discount - pts_disc) >= free_over then fee := 0; end if;
 
-  insert into public.orders (customer_name, phone, city, address, notes, items, subtotal, discount, coupon,
+  insert into public.orders (request_id, customer_name, phone, city, address, notes, items, subtotal, discount, coupon,
                              gift_bag, gift_fee, delivery_fee, total, payment_method, receipt_url,
                              gift_message, points_used, points_discount, points_earned)
-  values (trim(p#>>'{customer,name}'), trim(p#>>'{customer,phone}'), city, coalesce(p#>>'{customer,address}', ''),
+  values (rid, trim(p#>>'{customer,name}'), trim(p#>>'{customer,phone}'), city, coalesce(p#>>'{customer,address}', ''),
           coalesce(p#>>'{customer,notes}', ''), items, subtotal, discount, coupon_code, gift, gift_fee, fee,
           subtotal - discount - pts_disc + fee + gift_fee, pay, nullif(p->>'receipt_url', ''),
           left(coalesce(p->>'gift_message', ''), 300), pts_used, pts_disc, pts_earned)
@@ -297,9 +321,9 @@ end $$;
 -- ── RPC: track order (needs order no + phone) ─────────────────────
 create or replace function public.track_order(p_order_no text, p_phone text)
 returns jsonb language sql stable security definer set search_path = public as $$
-  select to_jsonb(o) - 'admin_note' from public.orders o
+  select to_jsonb(o) - array['admin_note','address','phone','receipt_url','notes','customer_name','request_id','gift_message'] from public.orders o
   where upper(o.order_no) = upper(trim(p_order_no))
-    and regexp_replace(o.phone, '\D', '', 'g') like '%' || right(regexp_replace(p_phone, '\D', '', 'g'), 10)
+    and length(public.phone_key(p_phone))=10 and public.phone_key(o.phone)=public.phone_key(p_phone)
   limit 1;
 $$;
 
@@ -320,6 +344,7 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
+revoke execute on function public.points_balance(text) from public, anon, authenticated;
 grant execute on function public.submit_review(jsonb) to anon, authenticated;
 grant execute on function public.get_points(text) to anon, authenticated;
 grant execute on function public.validate_coupon(text, numeric) to anon, authenticated;
@@ -333,10 +358,11 @@ exception when others then null; end $$;
 
 -- ── STORAGE: product images (media) + payment receipts ─────────────
 insert into storage.buckets (id, name, public) values ('media', 'media', true) on conflict (id) do nothing;
-insert into storage.buckets (id, name, public) values ('receipts', 'receipts', true) on conflict (id) do nothing;
+insert into storage.buckets (id, name, public) values ('receipts', 'receipts', false) on conflict (id) do update set public=false;
+update storage.buckets set file_size_limit=10485760, allowed_mime_types=array['image/webp','image/jpeg','image/png'] where id='receipts';
 
 drop policy if exists "media read" on storage.objects;
-create policy "media read" on storage.objects for select using (bucket_id in ('media', 'receipts'));
+create policy "media read" on storage.objects for select using (bucket_id='media' or (bucket_id='receipts' and public.is_admin()));
 drop policy if exists "media admin write" on storage.objects;
 create policy "media admin write" on storage.objects for insert with check (bucket_id = 'media' and public.is_admin());
 drop policy if exists "media admin update" on storage.objects;

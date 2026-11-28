@@ -206,10 +206,11 @@
     if (!LIVE) return blobToDataURL(blob);
     const path = new Date().toISOString().slice(0, 10) + "/" + uid() + ".webp";
     await q(sb.storage.from(bucket).upload(path, blob, { contentType: "image/webp", upsert: false }));
-    return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+    return bucket==='receipts' ? path : sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
   }
 
   /* ── ADMIN ───────────────────────────────────────────── */
+  async function receiptLink(path){await ready;if(!LIVE)return path;const prefix='/storage/v1/object/public/receipts/';if(path.includes(prefix))path=path.split(prefix)[1];const data=await q(sb.storage.from('receipts').createSignedUrl(path,120));return data.signedUrl;}
   async function signIn(email, password) {
     await ready;
     if (!LIVE) {
@@ -286,6 +287,6 @@
 
   function resetDemo() { localStorage.removeItem(KEY); }
 
-  window.DB = { LIVE, ready, loadStore, validateCoupon, placeOrder, trackOrder, getPoints, submitReview, uploadReceipt: (f) => upload("receipts", f, 1100), uploadMedia: (f) => upload("media", f, 1400),
+  window.DB = { LIVE, ready, receiptLink, loadStore, validateCoupon, placeOrder, trackOrder, getPoints, submitReview, uploadReceipt: (f) => upload("receipts", f, 1100), uploadMedia: (f) => upload("media", f, 1400),
     signIn, signOut, session, all, save, remove, saveSetting, onOrders, resetDemo, deliveryFee, couponResult, compressImage, uid };
 })();

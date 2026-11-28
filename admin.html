@@ -536,6 +536,7 @@ function waLink(o, status = o.status) {
   }[status];
   return "https://wa.me/" + phoneDigits(o.phone) + "?text=" + encodeURIComponent(msg);
 }
+async function viewReceipt(id){const o=A.orders.find(x=>x.id===id);if(!o?.receipt_url)return;try{const url=await DB.receiptLink(o.receipt_url);window.open(url,'_blank','noopener');}catch(e){toast(e.message||'Receipt unavailable');}}
 function openOrder(id) {
   const o = A.orders.find((x) => x.id === id); if (!o) return;
   const hist = (o.history || []).map((h) => `<div class="kv"><span class="muted">${ST_TXT[h.status] || h.status}</span><span class="muted">${fdt(h.at)}</span></div>`).join("");
@@ -551,7 +552,7 @@ function openOrder(id) {
     ${o.gift_message ? `<div class="sec"><h3>🎁 Gift message</h3><p style="font-family:var(--serif);font-size:19px;font-style:italic">“${esc(o.gift_message)}”</p></div>` : ""}
     <div class="sec"><h3>Items</h3>${(o.items || []).map((i) => `<div class="row"><img src="${esc(i.image)}" alt=""/><div class="t"><b>${i.qty}× ${esc(i.name)}</b><small>${esc(i.size || "")}${i.selections?.length ? " · " + i.selections.map((s) => s.qty + "× " + esc(s.name)).join(", ") : ""}</small></div><span>${rs(i.line_total)}</span></div>`).join("")}
       <div style="margin-top:8px"><div class="kv"><span>Subtotal</span><span>${rs(o.subtotal)}</span></div>${+o.discount ? `<div class="kv"><span>Discount ${o.coupon ? "(" + esc(o.coupon) + ")" : ""}</span><span>−${rs(o.discount)}</span></div>` : ""}${+o.points_discount ? `<div class="kv"><span>Rose Points (${o.points_used})</span><span>−${rs(o.points_discount)}</span></div>` : ""}${o.gift_bag ? `<div class="kv"><span>Gift bag 🎁</span><span>${rs(o.gift_fee)}</span></div>` : ""}<div class="kv"><span>Delivery</span><span>${+o.delivery_fee ? rs(o.delivery_fee) : "Free"}</span></div><div class="kv t"><span>Total</span><span>${rs(o.total)}</span></div></div></div>
-    <div class="sec"><h3>Payment</h3><b>${PAY_TXT[o.payment_method] || o.payment_method}</b>${o.receipt_url ? `<img class="rcpt" src="${esc(o.receipt_url)}" alt="Receipt" onclick="window.open(this.src)"/>` : o.payment_method !== "cod" ? `<p class="muted" style="font-size:13px">No receipt uploaded — ask on WhatsApp.</p>` : ""}</div>
+    <div class="sec"><h3>Payment</h3><b>${PAY_TXT[o.payment_method] || o.payment_method}</b>${o.receipt_url ? `<button class="btn sm" onclick="viewReceipt(\'${o.id}\')">View payment receipt</button>` : o.payment_method !== "cod" ? `<p class="muted" style="font-size:13px">No receipt uploaded — ask on WhatsApp.</p>` : ""}</div>
     <div class="sec"><h3>Private note</h3><div class="f" style="margin:0"><textarea id="anote" placeholder="Only admins can see this">${esc(o.admin_note || "")}</textarea></div><button class="btn sm" style="margin-top:8px" onclick="busy(this,async()=>{await DB.save('orders',{id:'${o.id}',admin_note:val('anote')});await refresh();toast('Note saved')})">Save note</button></div>
     ${hist ? `<div class="sec"><h3>Timeline</h3>${hist}</div>` : ""}`,
     `<button class="btn" onclick="printOrder('${o.id}')">${ico("print")} Print</button><button class="btn red" onclick="delOrder('${o.id}')">${ico("trash")}</button>`);
