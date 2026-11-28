@@ -1,6 +1,6 @@
 /* Gulistan — versioned public storefront cache; never cache API or admin data. */
-const CACHE = "gulistan-v9-mobile-navigation";
-const CORE = ["index.html","config.js","assets/seed.js","assets/db.js","assets/lenis.min.js","assets/rose.png","assets/logo-full-light.png","assets/icon-192.png","assets/icon-512.png","manifest.webmanifest","assets/scrub-bundle-400.webp","assets/kojic-400.webp","assets/herbal-oil.webp","assets/balm-cupcake.webp","assets/rose-water.webp"].map(p=>new URL(p,self.registration.scope).href);
+const CACHE = "gulistan-v10-no-hair-oil";
+const CORE = ["index.html","config.js","assets/seed.js","assets/db.js","assets/lenis.min.js","assets/rose.png","assets/logo-full-light.png","assets/icon-192.png","assets/icon-512.png","manifest.webmanifest","assets/scrub-bundle-400.webp","assets/kojic-400.webp","assets/balm-cupcake.webp","assets/rose-water.webp"].map(p=>new URL(p,self.registration.scope).href);
 const HOME=CORE[0];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("gulistan-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

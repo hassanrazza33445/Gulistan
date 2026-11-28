@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>Gulistan by AJ — Handcrafted Beauty & Personal Care</title>
-<meta name="description" content="Handcrafted body scrubs, hair oils, lip balms and rose water from Pakistan. Cruelty free. Cash on Delivery."/>
+<meta name="description" content="Handcrafted body scrubs, lip balms and rose water from Pakistan. Cruelty free. Cash on Delivery."/>
 <meta name="theme-color" content="#F9F6EF"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
@@ -1403,7 +1403,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
     <nav class="hnav" id="hnav">
       <a href="#/shop" data-nav="shop">Shop</a>
       <a href="#/shop/body-scrubs" data-nav="body-scrubs">Body Scrubs</a>
-      <a href="#/shop/hair-care" data-nav="hair-care">Hair Care</a>
+
       <a href="#/shop/lip-care" data-nav="lip-care">Lip Care</a>
       <a href="#/shop/deals" data-nav="deals">Deals</a>
       <a href="#/story" data-nav="story">Our Story</a>
@@ -1545,7 +1545,8 @@ function restoreAppPosition(route){const p=appPositions[route];if(!p)return;requ
 function captureCheckout(){if(lastRoute!=="checkout")return;for(const k of ["name","phone","city","address","notes"]){const el=$("#c-"+k);if(el)checkoutDraft[k]=el.value;}}
 function updateAppOffline(){const el=$("#appOffline");if(el)el.hidden=navigator.onLine!==false;} window.addEventListener("online",updateAppOffline);window.addEventListener("offline",updateAppOffline);
 function route(force) {
-  const h = location.hash.replace(/^#\/?/, "") || "";
+  let h = location.hash.replace(/^#\/?/, "") || "";
+  if (/^(shop\/hair-care|p\/(herbal-oil|hair-oil|hair-combo))$/.test(h)){location.replace("#/shop");return;}
   const [page, a, b] = h.split("/");
   if (!force && h === lastRoute) return;
   const previous=lastRoute;
@@ -1611,13 +1612,12 @@ function home() {
   const trust = (st.trust || []).map((t) => `<span>${esc(t)}</span>`).join("");
   const stories = st.stories || [], seen = ls.get("gl_seen_st", []);
   const recent = S.recent.map(P).filter(Boolean).slice(0, 8);
-  const catOrder = ["body-scrubs","hair-care","lip-care","skin-care","mini-scrubs","deals"];
+  const catOrder = ["body-scrubs","lip-care","skin-care","mini-scrubs","deals"];
   const mobileCats = [...cats].sort((a,b) => (catOrder.includes(a.id) ? catOrder.indexOf(a.id) : 99) - (catOrder.includes(b.id) ? catOrder.indexOf(b.id) : 99));
-  const catLabels = {"body-scrubs":"Scrubs","hair-care":"Hair oil","lip-care":"Lip care","skin-care":"Rose water","mini-scrubs":"Mini scrubs","deals":"Bundles"};
+  const catLabels = {"body-scrubs":"Scrubs","lip-care":"Lip care","skin-care":"Rose water","mini-scrubs":"Mini scrubs","deals":"Bundles"};
   const defaultHero = !hero.title || hero.title === GULISTAN_SEED.settings.hero.title;
   const appSlides = [{kicker:defaultHero ? "Handcrafted beauty" : hero.eyebrow || "Handcrafted beauty",title:defaultHero ? "Naturally" : hero.title,em:defaultHero ? "Beautiful." : hero.highlight || "",image:hero.image || "assets/scrub-bundle-400.webp",link:"#/shop",cta:"Shop collection"}];
   if(deal) appSlides.push({kicker:"Mix & match",title:"Your beauty",em:"Your bundle.",image:deal.images?.[0],link:"#/p/"+deal.id,cta:"Build a bundle"});
-  const hair=mobileCats.find(c=>c.id==="hair-care");if(hair) appSlides.push({kicker:"Hair care",title:"A little",em:"self-care.",image:hair.image,link:"#/shop/hair-care",cta:"Explore hair care"});
   render(`
   <section class="lux-home" aria-label="Shop collections and featured products">
     <div class="lux-cats" data-lenis-prevent>${mobileCats.map(c => `<a class="lux-cat" href="#/shop/${esc(c.id)}"><div class="photo"><img src="${esc(c.image)}" alt="" loading="lazy"/></div><span>${esc(catLabels[c.id] || c.name)}</span></a>`).join("")}</div>
@@ -1655,7 +1655,7 @@ function home() {
   ${deal ? `<section class="wrap sec home-deal"><a class="deal" href="#/p/${deal.id}" data-r>
     <div class="im rv" data-r><img src="${esc(deal.images[0])}" alt="${esc(deal.name)}" loading="lazy"/></div>
     <div class="tx"><span class="num">3</span><div class="eyebrow">Mix & match</div><h3>Pick any <em>three</em>,<br/>save more.</h3>
-    <p>Choose your 3 favourite body scrubs for ${rs(deal.price)} <s style="opacity:.6">${rs(deal.compare_price)}</s>. Mini scrubs, hair oils and lip balms also come in bundles.</p>
+    <p>Choose your 3 favourite body scrubs for ${rs(deal.price)} <s style="opacity:.6">${rs(deal.compare_price)}</s>. Mini scrubs and lip balms also come in bundles.</p>
     <span class="btn">Build your bundle</span></div></a></section>` : ""}
 
   <section class="wrap sec home-lips">
@@ -2142,11 +2142,11 @@ function rememberSearch(){const value=$("#q").value.trim().slice(0,80);if(value)
 function chooseRecent(i){const value=ls.get("gl_recent_searches",[])[i];if(value){$("#q").value=value;doSearch(value);}}
 function doSearch(v) {
   const q = v.trim().toLowerCase(), all = (S.store?.products || []).filter((p) => p.category_id !== "add-ons");
-  if (!q) { $("#res").innerHTML = `<div class="eyebrow">Popular searches</div><div class="pops">${["Scrub", "Coffee", "Hair oil", "Lip balm", "Rose water", "Bundle", "Turmeric"].map((t) => `<button class="chip" onclick="$('#q').value='${t}';doSearch('${t}')">${t}</button>`).join("")}</div>
+  if (!q) { $("#res").innerHTML = `<div class="eyebrow">Popular searches</div><div class="pops">${["Scrub", "Coffee", "Lip balm", "Rose water", "Bundle", "Turmeric"].map((t) => `<button class="chip" onclick="$('#q').value='${t}';doSearch('${t}')">${t}</button>`).join("")}</div>
     ${mobileApp()&&ls.get("gl_recent_searches",[]).length?`<div class="app-search-history"><b>Recent searches</b><button onclick="ls.set(\'gl_recent_searches\',[]);doSearch(\'\')">Clear</button></div><div class="pops">${ls.get("gl_recent_searches",[]).map((x,i)=>`<button class="chip" onclick="chooseRecent(${i})">${esc(x)}</button>`).join("")}</div>`:""}
     <div class="eyebrow" style="margin-top:30px">Trending</div>${all.filter((p) => p.featured).slice(0, 5).map(sRow).join("")}`; return; }
   const terms=q.split(/\s+/);const r=all.filter(p=>{const hay=[p.name,p.short,p.description,p.category_id,p.size].filter(Boolean).join(" ").toLowerCase();return terms.every(t=>hay.includes(t));});
-  $("#res").innerHTML = r.length ? `<div class="eyebrow">${r.length} result${r.length===1?"":"s"}</div>`+r.map(sRow).join("") : `<div class="empty"><div class="r"></div><h3>No results</h3><p>Try "scrub", "oil" or "balm".</p></div>`;
+  $("#res").innerHTML = r.length ? `<div class="eyebrow">${r.length} result${r.length===1?"":"s"}</div>`+r.map(sRow).join("") : `<div class="empty"><div class="r"></div><h3>No results</h3><p>Try "scrub", "rose water" or "balm".</p></div>`;
 }
 const sRow = (p, i) => `<a class="sr" onclick="rememberSearch()" href="#/p/${p.id}" style="animation-delay:${i * 0.04}s"><img src="${esc(p.images?.[0] || "")}" alt=""/><div style="flex:1"><div class="n">${esc(p.name)}</div><small>${esc(p.size || "")}</small></div><b style="font-weight:500">${rs(p.price)}</b></a>`;
 function sheet(html) {
@@ -2260,7 +2260,6 @@ S.fbtOff = new Set();
 function fbtFor(p) {
   const c = p.category_id; let ids;
   if (c === "body-scrubs" || c === "mini-scrubs") ids = ["rose-water", "balm-cupcake"];
-  else if (c === "hair-care") ids = [p.id === "herbal-oil" ? "hair-oil" : "herbal-oil", "rose-water"];
   else if (c === "lip-care") ids = [p.id === "balm-cupcake" ? "balm-guava" : "balm-cupcake", "rose-water"];
   else if (c === "skin-care") ids = ["kojic-400", "balm-cupcake"];
   else ids = ["rose-water", "balm-cupcake"];

@@ -72,12 +72,21 @@
 
   async function q(promise) { const { data, error } = await promise; if (error) throw new Error(error.message); return data; }
 
+  const hiddenOil = p => p.category_id === "hair-care" || ["herbal-oil","hair-oil","hair-combo"].includes(p.id);
+  function cleanOilSettings(settings) {
+    const st=clone(settings);
+    if(st.hero?.subtitle)st.hero.subtitle=st.hero.subtitle.replaceAll("scrubs, hair oils and lip balms","scrubs and lip balms");
+    if(st.store?.about)st.store.about=st.store.about.replaceAll("Every scrub, oil and balm","Every scrub and balm");
+    if(st.stories)st.stories=st.stories.filter(x=>!(/hair-care|herbal-oil|hair-oil|hair-combo/.test((x.link||"")+" "+(x.image||""))||x.title==="Hair ritual"));
+    return st;
+  }
+  function customerCategories(cats){return cats.filter(c=>c.id!=="hair-care").map(c=>c.id==="deals"&&/hair-combo|hair-oil|herbal-oil/.test(c.image||"")?{...c,image:"assets/scrub-bundle-400.webp"}:c);}
   /* ── STORE (customer) ────────────────────────────────── */
   async function loadStore() {
     await ready;
     if (!LIVE) {
       const d = demo();
-      return { settings: d.settings, categories: d.categories.filter((c) => c.active).sort(bySort), products: d.products.filter((p) => p.active).sort(bySort),
+      return { settings: cleanOilSettings(d.settings), categories: customerCategories(d.categories.filter((c) => c.active).sort(bySort)), products: d.products.filter((p) => p.active&&!hiddenOil(p)).sort(bySort),
         reviews: d.reviews.filter((r) => r.approved).sort((a, b) => b.created_at.localeCompare(a.created_at)) };
     }
     const [s, c, p, r] = await Promise.all([
@@ -88,7 +97,7 @@
     ]);
     const settings = clone(SEED.settings); delete settings.admin;
     s.forEach((x) => (settings[x.key] = x.value));
-    return { settings, categories: c, products: p, reviews: r };
+    return { settings: cleanOilSettings(settings), categories: customerCategories(c), products: p.filter(x=>!hiddenOil(x)), reviews: r };
   }
 
   async function validateCoupon(code, subtotal) {
@@ -109,7 +118,7 @@
     let subtotal = 0; const items = [];
     for (const it of p.items) {
       const prod = d.products.find((x) => x.id === it.product_id && x.active);
-      if (!prod) throw new Error("A product in your bag is no longer available");
+      if (!prod || hiddenOil(prod)) throw new Error("A product in your bag is no longer available");
       const qty = Math.max(1, Math.min(50, it.qty | 0));
       if (prod.stock != null && prod.stock < qty) throw new Error(prod.name + " is out of stock");
       let selections = [];

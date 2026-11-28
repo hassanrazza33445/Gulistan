@@ -9,7 +9,7 @@ window.GULISTAN_SEED = {
       instagram: "https://instagram.com/gulistan_by_aj",
       facebook: "https://facebook.com/gulistan_by_aj",
       tiktok: "https://tiktok.com/@gulistan_by_aj",
-      about: "Gulistan by AJ is a small-batch beauty brand from Pakistan. Every scrub, oil and balm is handcrafted with love, cruelty free, and made to celebrate the natural beauty in you."
+      about: "Gulistan by AJ is a small-batch beauty brand from Pakistan. Every scrub and balm is handcrafted with love, cruelty free, and made to celebrate the natural beauty in you."
     },
     announcement: ["Cash on Delivery available", "Open 24 hours", "Call +92 314 6734350", "Handcrafted in Pakistan"],
     trust: ["Handcrafted with love", "Cruelty free", "Made in Pakistan", "Cash on Delivery", "Premium quality"],
@@ -17,7 +17,7 @@ window.GULISTAN_SEED = {
       eyebrow: "Beauty · Cosmetic · Personal Care",
       title: "Glow that feels like a garden in",
       highlight: "bloom.",
-      subtitle: "Handcrafted scrubs, hair oils and lip balms, made in small batches to celebrate the natural beauty in you.",
+      subtitle: "Handcrafted scrubs and lip balms, made in small batches to celebrate the natural beauty in you.",
       image: "assets/scrub-bundle-400.webp"
     },
     delivery: { fee: 250, free_over: 3000, cities: {} },
@@ -31,7 +31,6 @@ window.GULISTAN_SEED = {
       { title: "New in", image: "assets/bubble-gum-400.webp", text: "Bubble Gum & Cotton Candy — now in big 400g jars.", cta: "Shop new", link: "#/shop/body-scrubs" },
       { title: "Pick any 3", image: "assets/scrub-bundle-400.webp", text: "Choose any 3 body scrubs and save on the set.", cta: "Build a bundle", link: "#/p/scrub-bundle-400" },
       { title: "Lip balms", image: "assets/balm-cupcake.webp", text: "Fruity balms from Rs 199. All 6 flavours for less.", cta: "Shop balms", link: "#/shop/lip-care" },
-      { title: "Hair ritual", image: "assets/hair-combo.webp", text: "Herbal Oil + Hair Oil, the perfect pair for your hair.", cta: "See the combo", link: "#/p/hair-combo" },
       { title: "How to", image: "assets/kojic-400-info.webp", text: "Massage on damp skin, leave 1–2 minutes, rinse. Glow.", cta: "Shop scrubs", link: "#/shop/body-scrubs" }
     ],
     admin: { demo_password: "admin123" }
@@ -40,10 +39,10 @@ window.GULISTAN_SEED = {
   categories: [
     { id: "body-scrubs", name: "Body Scrubs", emoji: "🫙", sort: 1, active: true, image: "assets/kojic-400.webp" },
     { id: "mini-scrubs", name: "Mini Scrubs", emoji: "🍬", sort: 2, active: true, image: "assets/cotton-candy-150.webp" },
-    { id: "hair-care", name: "Hair Care", emoji: "🌱", sort: 3, active: true, image: "assets/herbal-oil.webp" },
+    { id: "hair-care", name: "Hair Care", emoji: "🌱", sort: 3, active: false, image: "assets/herbal-oil.webp" },
     { id: "lip-care", name: "Lip Care", emoji: "💋", sort: 4, active: true, image: "assets/balm-cupcake.webp" },
     { id: "skin-care", name: "Skin Care", emoji: "🌹", sort: 5, active: true, image: "assets/rose-water.webp" },
-    { id: "deals", name: "Deals & Bundles", emoji: "✨", sort: 6, active: true, image: "assets/hair-combo.webp" },
+    { id: "deals", name: "Deals & Bundles", emoji: "✨", sort: 6, active: true, image: "assets/scrub-bundle-400.webp" },
     { id: "add-ons", name: "Add-ons", emoji: "🎁", sort: 7, active: true, image: "assets/gift-bag.webp" }
   ],
 
@@ -114,14 +113,14 @@ window.GULISTAN_SEED = {
 
     /* ── HAIR CARE ── */
     { id: "herbal-oil", category_id: "hair-care", name: "Herbal Hair Oil", short: "Healthy, hydrated & beautified", size: "150ml",
-      price: 1250, compare_price: 1700, badge: null, featured: true, stock: null, active: true, sort: 20,
+      price: 1250, compare_price: 1700, badge: null, featured: true, stock: null, active: false, sort: 20,
       images: ["assets/herbal-oil.webp", "assets/herbal-oil-back.webp"],
       description: "Your hair deserves natural care. Made with carefully selected herbs to help nourish your scalp, strengthen your hair and enhance its natural shine.",
       benefits: ["Nourishes roots", "Reduces dryness", "Silky, shiny hair"],
       how_to: ["Apply to scalp and hair", "Massage gently for 5–10 minutes", "Leave for 1–2 hours or overnight, then wash"],
       ingredients: "Rosemary Oil, Coconut Oil, Castor Oil, Black Seed Oil, Argan Oil, Almond Oil, Jojoba Oil, Vitamin E" },
     { id: "hair-oil", category_id: "hair-care", name: "Hair Oil", short: "Strength, shine & growth", size: "150ml",
-      price: 1250, compare_price: 1700, badge: null, featured: false, stock: null, active: true, sort: 21,
+      price: 1250, compare_price: 1700, badge: null, featured: false, stock: null, active: false, sort: 21,
       images: ["assets/hair-oil.webp", "assets/hair-oil-back.webp"],
       description: "Made to nourish your hair and leave it looking smooth, shiny and healthy. A premium blend of natural oils.",
       benefits: ["Strength", "Shine", "Growth"],
@@ -155,7 +154,7 @@ window.GULISTAN_SEED = {
 
     /* ── DEALS ── */
     { id: "hair-combo", category_id: "deals", name: "Hair Oils Combo", short: "Herbal Oil + Hair Oil", size: "2 × 150ml",
-      price: 2250, compare_price: 2500, badge: "deal", featured: true, stock: null, active: true, sort: 50,
+      price: 2250, compare_price: 2500, badge: "deal", featured: true, stock: null, active: false, sort: 50,
       images: ["assets/hair-combo.webp", "assets/herbal-oil.webp", "assets/hair-oil.webp"],
       description: "The perfect pair for your hair — our Herbal Hair Oil and Hair Oil together.",
       benefits: ["Herbal Hair Oil 150ml", "Hair Oil 150ml"], how_to: [], ingredients: "" },
