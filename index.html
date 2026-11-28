@@ -1382,6 +1382,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
  .app-rewards-page .blk p{margin:8px 0}
  .app-rewards-page .blk .btn{margin-top:12px}
 }
+@media(max-width:1023px){.app-filterbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:9px}.app-filterbar .chip{flex:none;font-size:11px;min-height:40px}}
 </style>
 </head>
 <body>
@@ -1534,6 +1535,10 @@ let lastRoute = null;
 const scrollMem = {}, appPositions = {};
 const mobileApp = () => matchMedia("(max-width:1023px)").matches;
 let appSearchFrom = "", checkoutDraft = {}, submitting = false, orderRequest = null, searchTimer;
+let overlayClosing=false;
+function openAppOverlay(kind){if(!mobileApp())return;if(history.state?.glOverlay){history.replaceState({...history.state,glOverlay:kind},"",location.href);return;}history.pushState({...history.state,glOverlay:kind},"",location.href);}
+function releaseAppOverlay(kind){if(!mobileApp()||overlayClosing||history.state?.glOverlay!==kind)return;const href=location.href;queueMicrotask(()=>{if(location.href===href&&history.state?.glOverlay===kind&&!$("#"+kind+".on"))history.back();});}
+window.addEventListener("popstate",()=>{if(!mobileApp()||location.hash.replace(/^#\/?/,"")!==lastRoute)return;overlayClosing=true;try{if($("#sheet.on"))closeSheets();if($("#story.on"))closeStory();if($("#quiz.on"))closeQuiz();if($("#lb.on"))closeLB();}finally{overlayClosing=false;}});
 function appBack(fallback="#/"){if(history.state?.glRoute===lastRoute && history.state?.glPrev!=null){history.back();return;}location.replace(fallback);}
 function captureAppPosition(route){if(route==null)return;appPositions[route]={y:scrollY,cat:$(".lux-cats")?.scrollLeft||0,slide:$("#appSlides")?.scrollLeft||0,search:$("#res")?.scrollTop||0};}
 function restoreAppPosition(route){const p=appPositions[route];if(!p)return;requestAnimationFrame(()=>{if(lastRoute!==route)return;scrollToY(p.y);if($(".lux-cats"))$(".lux-cats").scrollLeft=p.cat;if($("#appSlides"))$("#appSlides").scrollLeft=p.slide;if($("#res"))$("#res").scrollTop=p.search;});}
@@ -1549,7 +1554,8 @@ function route(force) {
   const sameView = force === true && h === lastRoute;
   if(history.state?.glRoute!==h)history.replaceState({...history.state,glRoute:h,glPrev:previous}, "", location.href);
   lastRoute = h;
-  closeSheets(); closeSearch(true); hideAdded(); if (typeof closeLB === "function" && $("#lb.on")) closeLB(); if($("#story.on"))closeStory();if($("#quiz.on"))closeQuiz();
+  overlayClosing=true;try{closeSheets();closeSearch(true);hideAdded();if($("#lb.on"))closeLB();if($("#story.on"))closeStory();if($("#quiz.on"))closeQuiz();}finally{overlayClosing=false;}
+  if(history.state?.glOverlay)history.replaceState({...history.state,glOverlay:null},"",location.href);
   const v = $("#view");
   v.dataset.page = page || "home";
   document.body.dataset.appPage = page || "home";
@@ -1700,17 +1706,20 @@ function footer() {
 
 /* ════════════ SHOP ════════════ */
 const SORTS = { featured: "Featured", "price-asc": "Price: low to high", "price-desc": "Price: high to low", discount: "Biggest discount", name: "Name A–Z" };
+let appShopFilter="all";
+function setShopFilter(v){appShopFilter=v;shop(lastRoute.split("/")[1]);afterRender();}
 function shop(cat) {
   const cats = S.store?.categories || [];
   const c = cats.find((x) => x.id === cat);
   let list = (S.store?.products || []).filter((p) => (cat ? p.category_id === cat : p.category_id !== "add-ons"));
+  if(mobileApp())list=list.filter(p=>appShopFilter==="stock"?inStock(p):appShopFilter==="sale"?off(p)>0:appShopFilter==="featured"?p.featured:true);
   list = sortList(list);
   render(`<section class="wrap"><div class="ph"><div class="eyebrow">${c ? esc(c.emoji + " Collection") : "The collection"}</div><h1>${c ? esc(c.name) : "Shop <em>all</em>"}</h1></div></section>
   <div class="chips"><div class="wrap"><div class="hscroll" id="chipRow">
     <a class="chip ${!cat ? "on" : ""}" href="#/shop">All</a>
     ${cats.map((x) => `<a class="chip ${x.id === cat ? "on" : ""}" href="#/shop/${x.id}">${esc(x.emoji)} ${esc(x.name)}</a>`).join("")}
   </div></div></div>
-  <section class="wrap"><div class="toolbar"><span>${S.loading ? "Loading…" : list.length + " products"}</span><button onclick="openSort()">${ico("sort")} ${SORTS[S.sort]}</button></div>
+  <section class="wrap">${mobileApp()?`<div class="app-filterbar">${[["all","All products"],["stock","In stock"],["sale","On sale"],["featured","Best sellers"]].map(([k,t])=>`<button class="chip ${appShopFilter===k?"on":""}" onclick="setShopFilter(\'${k}\')" aria-pressed="${appShopFilter===k}">${t}</button>`).join("")}</div>`:""}<div class="toolbar"><span>${S.loading ? "Loading…" : list.length + " products"}</span><button onclick="openSort()">${ico("sort")} ${SORTS[S.sort]}</button></div>
   <div class="grid">${S.loading ? skelCards(6) : list.map(card).join("") || `<div class="empty" style="grid-column:1/-1"><div class="r"></div><h3>Coming soon</h3><p>New products are blooming here.</p></div>`}</div></section>
   <div style="height:40px"></div>${footer()}`);
   const on = $("#chipRow .chip.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
@@ -2123,24 +2132,28 @@ function toggleWish(e, id) {
   if (on) { heartBurst(e.currentTarget); toast("Saved to wishlist"); } else if(lastRoute==="wishlist"){wishlist();afterRender();}
   haptic();
 }
-function searchPage(){render("");showSearch(false);}
+let focusSearchOnce=false;
+function searchPage(){render("");showSearch(focusSearchOnce);focusSearchOnce=false;}
 function showSearch(focus){$("#search").classList.add("on");doSearch($("#q").value);clearTimeout(searchTimer);if(focus)searchTimer=setTimeout(()=>{if($("#search.on"))$("#q").focus();},150);}
-function openSearch(){if(mobileApp()&&lastRoute!=="search"){appSearchFrom=lastRoute||"";location.hash="#/search";return;}showSearch(true);}
+function openSearch(){if(mobileApp()&&lastRoute!=="search"){appSearchFrom=lastRoute||"";focusSearchOnce=true;location.hash="#/search";return;}showSearch(true);}
 function closeSearch(silent){clearTimeout(searchTimer);$("#search").classList.remove("on");$("#q").blur();if(!silent&&mobileApp()&&lastRoute==="search")appBack("#/"+appSearchFrom);}
 function rewardsPage(){const L=loyalty();render(`<section class="wrap app-rewards-page"><div class="ph"><div class="eyebrow">Your loyalty club</div><h1>Rose <em>Rewards</em></h1></div><div class="ptscard"><div><small>Rose Points</small><b id="rewardBalance">${L.enabled?"—":"Unavailable"}</b><small>${L.enabled?"Earn "+esc(L.earn_per_100)+" points per Rs 100 spent":"Rewards are currently disabled"}</small></div><span style="font-size:30px">🌹</span></div><div class="blk"><h3>How rewards work</h3><p>Points are earned on delivered orders.</p><p>${L.enabled?"Redeem from "+esc(L.min_redeem||0)+" points at checkout.":"Check back later."}</p><a href="#/shop" class="btn dark block">Explore the collection</a></div></section>`);if(L.enabled&&S.profile.phone)DB.getPoints(S.profile.phone).then(r=>{if($("#rewardBalance"))$("#rewardBalance").textContent=String(r.balance??0);}).catch(()=>{});else if(L.enabled)$("#rewardBalance").textContent="Start shopping";}
+function rememberSearch(){const value=$("#q").value.trim().slice(0,80);if(value){const items=ls.get("gl_recent_searches",[]).filter(x=>x.toLowerCase()!==value.toLowerCase());ls.set("gl_recent_searches",[value,...items].slice(0,6));}}
+function chooseRecent(i){const value=ls.get("gl_recent_searches",[])[i];if(value){$("#q").value=value;doSearch(value);}}
 function doSearch(v) {
   const q = v.trim().toLowerCase(), all = (S.store?.products || []).filter((p) => p.category_id !== "add-ons");
   if (!q) { $("#res").innerHTML = `<div class="eyebrow">Popular searches</div><div class="pops">${["Scrub", "Coffee", "Hair oil", "Lip balm", "Rose water", "Bundle", "Turmeric"].map((t) => `<button class="chip" onclick="$('#q').value='${t}';doSearch('${t}')">${t}</button>`).join("")}</div>
+    ${mobileApp()&&ls.get("gl_recent_searches",[]).length?`<div class="app-search-history"><b>Recent searches</b><button onclick="ls.set(\'gl_recent_searches\',[]);doSearch(\'\')">Clear</button></div><div class="pops">${ls.get("gl_recent_searches",[]).map((x,i)=>`<button class="chip" onclick="chooseRecent(${i})">${esc(x)}</button>`).join("")}</div>`:""}
     <div class="eyebrow" style="margin-top:30px">Trending</div>${all.filter((p) => p.featured).slice(0, 5).map(sRow).join("")}`; return; }
   const terms=q.split(/\s+/);const r=all.filter(p=>{const hay=[p.name,p.short,p.description,p.category_id,p.size].filter(Boolean).join(" ").toLowerCase();return terms.every(t=>hay.includes(t));});
   $("#res").innerHTML = r.length ? `<div class="eyebrow">${r.length} result${r.length===1?"":"s"}</div>`+r.map(sRow).join("") : `<div class="empty"><div class="r"></div><h3>No results</h3><p>Try "scrub", "oil" or "balm".</p></div>`;
 }
-const sRow = (p, i) => `<a class="sr" href="#/p/${p.id}" style="animation-delay:${i * 0.04}s"><img src="${esc(p.images?.[0] || "")}" alt=""/><div style="flex:1"><div class="n">${esc(p.name)}</div><small>${esc(p.size || "")}</small></div><b style="font-weight:500">${rs(p.price)}</b></a>`;
+const sRow = (p, i) => `<a class="sr" onclick="rememberSearch()" href="#/p/${p.id}" style="animation-delay:${i * 0.04}s"><img src="${esc(p.images?.[0] || "")}" alt=""/><div style="flex:1"><div class="n">${esc(p.name)}</div><small>${esc(p.size || "")}</small></div><b style="font-weight:500">${rs(p.price)}</b></a>`;
 function sheet(html) {
   const s = $("#sheet"); s.innerHTML = `<div class="grab"></div>` + html; s.style.transform = "";
-  $("#scrim").classList.add("on"); s.classList.add("on"); dragClose(s);
+  $("#scrim").classList.add("on"); s.classList.add("on"); dragClose(s);openAppOverlay("sheet");
 }
-function closeSheets() { $("#sheet").classList.remove("on"); $("#sheet").style.transform = ""; $("#scrim").classList.remove("on"); }
+function closeSheets() { const was=!!$("#sheet.on");$("#sheet").classList.remove("on"); $("#sheet").style.transform = ""; $("#scrim").classList.remove("on");if(was)releaseAppOverlay("sheet"); }
 function dragClose(el) {
   let y0 = null, dy = 0;
   el.ontouchstart = (e) => { if (el.scrollTop > 0) return; y0 = e.touches[0].clientY; el.style.transition = "none"; };
@@ -2323,9 +2336,9 @@ async function submitRv(btn, no, phone, pid) {
 
 /* ════════════ STORIES ════════════ */
 let stI = 0, stDown = 0, stY = null;
-function openStory(i) { stI = i; $("#story").classList.add("on"); lenis?.stop(); document.body.style.overflow = "hidden"; drawStory(); }
+function openStory(i) { openAppOverlay("story");stI = i; $("#story").classList.add("on"); lenis?.stop(); document.body.style.overflow = "hidden"; drawStory(); }
 function closeStory() {
-  $("#story").classList.remove("on"); lenis?.start(); document.body.style.overflow = "";
+  const was=!!$("#story.on");$("#story").classList.remove("on"); lenis?.start(); document.body.style.overflow = "";if(was)releaseAppOverlay("story");
   const seen = ls.get("gl_seen_st", []); $$(".sty").forEach((b, i) => { const x = settings().stories[i]; if (x && seen.includes(x.title + x.image)) b.classList.add("seen"); });
 }
 function drawStory() {
@@ -2351,8 +2364,8 @@ const QUIZ = [
 ];
 const QTAGS = { "kojic-400": "glow earthy full", "turmeric-400": "glow earthy full", "cappuccino-400": "smooth coffee full", "bubble-gum-400": "sweet candy full", "cotton-candy-400": "sweet candy full", "cappuccino-150": "smooth coffee mini", "cotton-candy-200": "sweet candy mini", "bubble-gum-200": "sweet candy mini", "rice-200": "glow fresh mini", "matcha-200": "smooth fresh mini", "turmeric-200": "glow earthy mini", "lavender-200": "calm floral mini", "rose-water": "calm floral glow mini", "scrub-bundle-400": "bundle full glow smooth sweet", "mini-scrub-deal": "bundle mini sweet fresh calm" };
 let QA = [];
-function openQuiz() { QA = []; $("#quiz").classList.add("on"); lenis?.stop(); document.body.style.overflow = "hidden"; drawQuiz(0); }
-function closeQuiz() { $("#quiz").classList.remove("on"); lenis?.start(); document.body.style.overflow = ""; }
+function openQuiz() { openAppOverlay("quiz");QA = []; $("#quiz").classList.add("on"); lenis?.stop(); document.body.style.overflow = "hidden"; drawQuiz(0); }
+function closeQuiz() { const was=!!$("#quiz.on");$("#quiz").classList.remove("on"); lenis?.start(); document.body.style.overflow = "";if(was)releaseAppOverlay("quiz"); }
 function quizHead(step) { return `<div class="qh">${step > 0 && step < 3 ? `<button class="ib" onclick="drawQuiz(${step - 1})" aria-label="Back">${ico("back")}</button>` : `<span style="width:42px"></span>`}<span class="eyebrow" style="gap:0">${step < 3 ? `Step ${step + 1} of 3` : "Your ritual"}</span><button class="ib" onclick="closeQuiz()" aria-label="Close">${ico("x")}</button></div><div class="qp"><i style="width:${Math.min(3, step + 1) * 33.4}%"></i></div>`; }
 function drawQuiz(step) {
   if (step >= 3) return quizResult();
@@ -2372,7 +2385,7 @@ function quizResult() {
 /* ════════════ LIGHTBOX ════════════ */
 let Z = { s: 1, x: 0, y: 0 }, ptrs = new Map(), pinch0 = null;
 function openLB(imgs, i) {
-  if (!imgs?.length) return;
+  if (!imgs?.length) return;openAppOverlay("lb");
   $("#lbTr").innerHTML = imgs.map((src) => `<div class="sl"><img src="${esc(src)}" alt="" draggable="false"/></div>`).join("");
   $("#lb").classList.add("on"); lenis?.stop(); document.body.style.overflow = "hidden";
   const tr = $("#lbTr"); requestAnimationFrame(() => { tr.scrollLeft = tr.clientWidth * i; lbCount(); });
@@ -2393,7 +2406,7 @@ function openLB(imgs, i) {
 function zoomAt(im, cx, cy) { if (Z.s > 1) Z = { s: 1, x: 0, y: 0 }; else { const r = im.getBoundingClientRect(); Z = { s: 2.5, x: (r.left + r.width / 2 - cx) * 1.5, y: (r.top + r.height / 2 - cy) * 1.5 }; } im.style.transition = "transform .35s var(--ease)"; applyZ(im); setTimeout(() => (im.style.transition = "none"), 360); }
 function applyZ(im) { im.style.transform = `translate(${Z.x}px,${Z.y}px) scale(${Z.s})`; $("#lbTr").style.overflowX = Z.s > 1 ? "hidden" : "auto"; }
 function lbCount() { const tr = $("#lbTr"), n = tr.children.length, i = Math.round(tr.scrollLeft / tr.clientWidth) + 1; $("#lbCt").textContent = n > 1 ? `${i} / ${n}` : ""; }
-function closeLB() { $("#lb").classList.remove("on"); lenis?.start(); document.body.style.overflow = ""; ptrs.clear(); }
+function closeLB() { const was=!!$("#lb.on");$("#lb").classList.remove("on"); lenis?.start(); document.body.style.overflow = ""; ptrs.clear();if(was)releaseAppOverlay("lb"); }
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { closeStory(); closeQuiz(); closeLB(); hideAdded(); }
   if ($("#lb.on") && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { const tr = $("#lbTr"); tr.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * tr.clientWidth, behavior: "smooth" }); }
