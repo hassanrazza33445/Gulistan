@@ -23,9 +23,17 @@ Admin: `admin.html` · password **admin123**
 ## 3. Upload (GitHub Pages / Vercel / Netlify)
 Poora folder upload karein (sirf files nahi, `assets/` aur `supabase/` folder bhi).
 
+## Naye features
+- Stories, "Find your scrub" quiz, product zoom, Frequently bought together, bundle box
+- Gift message, Rose Points (loyalty), verified reviews, recently viewed
+- Admin: Orders board (drag & drop), bulk actions, courier + tracking, reviews approve, Rose Points settings
+
+> Pehle se Supabase lagaya hua hai? `supabase/schema.sql` dobara Run kar dein — naye tables/columns add ho jayenge, purana data safe rahega.
+
 ## Baad mein badalna
 - Products, prices, stock, photos → Admin → Products
 - Delivery fee / free delivery → Admin → Delivery
 - EasyPaisa / bank details → Admin → Payments
-- Hero, announcement bar → Admin → Storefront
+- Hero, announcement bar, stories → Admin → Storefront
+- Rose Points → Admin → More → Rose Points
 - WhatsApp number → Admin → Settings

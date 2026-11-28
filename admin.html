@@ -206,6 +206,35 @@ body.dark .pill{filter:brightness(.85)}
 .demo{background:color-mix(in srgb,var(--warn) 14%,var(--card));color:var(--warn);font-size:12px;padding:8px 12px;border-radius:10px;margin-bottom:12px;display:flex;gap:8px;align-items:center}
 .spin{width:18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* board */
+.vt{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.vt button{height:34px;padding:0 12px;font-size:12px}.vt button.on{background:var(--ink);color:var(--bg)}
+.board{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 20px;scrollbar-width:thin}
+.col{flex:0 0 82%;max-width:320px;scroll-snap-align:start;background:var(--bg2);border-radius:var(--r);padding:10px;min-height:60vh;transition:background .2s,box-shadow .2s}
+.col.over{background:color-mix(in srgb,var(--gold) 18%,var(--bg2));box-shadow:inset 0 0 0 2px var(--gold)}
+.col h4{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:4px 4px 10px}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;animation:up .4s var(--ease) both;transition:box-shadow .2s,transform .2s}
+.kc:hover{box-shadow:0 8px 20px -14px rgba(0,0,0,.4)}
+.kc b{letter-spacing:.06em}.kc small{display:block;color:var(--muted);font-size:12px}
+.kc .r2{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.drag{position:fixed;z-index:200;pointer-events:none;transform:rotate(3deg) scale(1.04);box-shadow:0 24px 50px -16px rgba(0,0,0,.5);opacity:.95}
+.kc.ghost{opacity:.3}
+@media(min-width:1000px){.board{margin:0;padding:4px 0 20px}.col{flex:1 1 0;max-width:none;min-width:200px}}
+/* bulk */
+.oc .sel{display:none;width:22px;height:22px;border-radius:7px;border:1.5px solid var(--muted);place-items:center;flex-shrink:0}
+.selmode .oc .sel{display:grid}
+.oc.picked{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.oc.picked .sel{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.bulk{position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b));z-index:60;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px;display:flex;gap:6px;align-items:center;box-shadow:0 18px 40px -12px rgba(0,0,0,.5);animation:up .4s var(--spring);overflow-x:auto}
+.bulk b{padding:0 8px;white-space:nowrap}
+.bulk button{height:38px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.12);font-size:12px;white-space:nowrap}
+@media(min-width:1000px){.bulk{left:280px;right:30px;bottom:24px}}
+.rvw{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px;animation:up .4s var(--ease) both}
+.stars{color:var(--gold);letter-spacing:1px}.stars .e{color:var(--line)}
+.stl{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.stl img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--gold-l);flex-shrink:0;display:block}
+.stl>div{min-width:0}.stl input,.stl select{width:100%;min-width:0;font-size:14px}.stl .f2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+main{overflow-x:clip}.f2>*,.f3>*{min-width:0}
 @media print{body *{visibility:hidden}#print,#print *{visibility:visible}#print{position:absolute;inset:0}}
 #print{display:none}
 @media print{#print{display:block}}
@@ -254,6 +283,9 @@ body.dark .pill{filter:brightness(.85)}
 <div id="print"></div>
 
 <svg width="0" height="0" style="position:absolute">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3.5" y="4" width="5" height="16" rx="1"/><rect x="9.5" y="4" width="5" height="10" rx="1"/><rect x="15.5" y="4" width="5" height="13" rx="1"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6.5H9V21H4.5a1 1 0 0 1-1-1z"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M20.5 7.5 12 3 3.5 7.5v9L12 21l8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8" cy="8" r="1.5"/></symbol>
@@ -299,9 +331,11 @@ const ico = (n, st = "") => `<svg class="i" ${st ? `style="${st}"` : ""}><use hr
 const STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancelled"];
 const ST_TXT = { pending: "Pending", confirmed: "Confirmed", shipped: "Shipped", delivered: "Delivered", cancelled: "Cancelled" };
 const PAY_TXT = { cod: "Cash on Delivery", easypaisa: "EasyPaisa", bank: "Bank transfer" };
-const A = { settings: null, categories: [], products: [], coupons: [], orders: [], page: "dash", arg: null, ofilter: "all", oq: "", pcat: "all", pq: "", range: "30", edit: null, seenOrders: new Set() };
-const TITLES = { dash: "Dashboard", orders: "Orders", products: "Products", deals: "Deals & Bundles", categories: "Categories", customers: "Customers", delivery: "Delivery", payments: "Payments", storefront: "Storefront", coupons: "Coupons", reports: "Reports", settings: "Settings", more: "More" };
-const MORE = [["categories", "grid", "Categories", "Organise your collections"], ["deals", "gift", "Deals & Bundles", "Combos and pick-any-3"], ["customers", "users", "Customers", "Everyone who ordered"], ["reports", "chart", "Reports", "Sales, top products, export"], ["coupons", "ticket", "Coupons", "Discount codes"], ["delivery", "truck", "Delivery", "Fees and free delivery"], ["payments", "card", "Payments", "COD, EasyPaisa, bank"], ["storefront", "store", "Storefront", "Hero, announcement, trust strip"], ["settings", "gear", "Settings", "Store info and account"]];
+const STORE = location.href.split("#")[0].replace(/admin\.html.*$/, "index.html");
+const COURIERS = ["TCS", "Leopards", "M&P", "PostEx", "Trax", "Call Courier", "BlueEx", "Pakistan Post", "Rider (own)", "Other"];
+const A = { oview: localStorage.getItem("gl_oview") || "list", sel: new Set(), selMode: false, rvf: "pending", reviews: [], settings: null, categories: [], products: [], coupons: [], orders: [], page: "dash", arg: null, ofilter: "all", oq: "", pcat: "all", pq: "", range: "30", edit: null, seenOrders: new Set() };
+const TITLES = { reviews: "Reviews", loyalty: "Rose Points", dash: "Dashboard", orders: "Orders", products: "Products", deals: "Deals & Bundles", categories: "Categories", customers: "Customers", delivery: "Delivery", payments: "Payments", storefront: "Storefront", coupons: "Coupons", reports: "Reports", settings: "Settings", more: "More" };
+const MORE = [["reviews", "star", "Reviews", "Approve customer reviews"], ["loyalty", "gift", "Rose Points", "Loyalty points settings"], ["categories", "grid", "Categories", "Organise your collections"], ["deals", "gift", "Deals & Bundles", "Combos and pick-any-3"], ["customers", "users", "Customers", "Everyone who ordered"], ["reports", "chart", "Reports", "Sales, top products, export"], ["coupons", "ticket", "Coupons", "Discount codes"], ["delivery", "truck", "Delivery", "Fees and free delivery"], ["payments", "card", "Payments", "COD, EasyPaisa, bank"], ["storefront", "store", "Storefront", "Hero, announcement, trust strip"], ["settings", "gear", "Settings", "Store info and account"]];
 
 /* ═════ AUTH ═════ */
 (async function () {
@@ -338,8 +372,8 @@ async function start() {
 async function refresh(manual) {
   const rb = $("#rfBtn"); if (manual) rb.firstElementChild.style.animation = "sp .8s linear infinite";
   try {
-    const [settings, categories, products, coupons, orders] = await Promise.all(["settings", "categories", "products", "coupons", "orders"].map((t) => DB.all(t)));
-    Object.assign(A, { settings, categories, products, coupons, orders });
+    const [settings, categories, products, coupons, orders, reviews] = await Promise.all(["settings", "categories", "products", "coupons", "orders", "reviews"].map((t) => DB.all(t).catch(() => [])));
+    Object.assign(A, { settings, categories, products, coupons, orders, reviews });
   } catch (e) { toast("⚠ " + e.message); }
   if (manual) { rb.firstElementChild.style.animation = ""; render(); toast("Updated"); }
   badges();
@@ -347,6 +381,7 @@ async function refresh(manual) {
 function badges() {
   const n = A.orders.filter((o) => o.status === "pending").length;
   [$("#bellN"), $("#tabN"), $("#sideN")].forEach((b) => { if (b) { b.textContent = n; b.classList.toggle("on", n > 0); } });
+  const rn = (A.reviews || []).filter((r) => !r.approved).length, rb = $("#sideRv"); if (rb) { rb.textContent = rn; rb.classList.toggle("on", rn > 0); }
   document.title = (n ? `(${n}) ` : "") + "Gulistan Admin";
 }
 function notifyNew(o) {
@@ -368,7 +403,7 @@ function buildSide() {
   const b = (k, ic, lab) => `<button data-s="${k}" onclick="go('${k}')">${ico(ic)}${lab}${k === "orders" ? `<span class="dotn" id="sideN"></span>` : ""}</button>`;
   $("#side").innerHTML = `<img src="assets/logo-full-light.png" alt="Gulistan"/>${b("dash", "home", "Dashboard")}${b("orders", "box", "Orders")}${b("products", "tag", "Products")}
   <div class="lab">Catalogue</div>${b("categories", "grid", "Categories")}${b("deals", "gift", "Deals & Bundles")}${b("coupons", "ticket", "Coupons")}
-  <div class="lab">Business</div>${b("customers", "users", "Customers")}${b("reports", "chart", "Reports")}
+  <div class="lab">Business</div>${b("customers", "users", "Customers")}<button data-s="reviews" onclick="go('reviews')">${ico("star")}Reviews<span class="dotn" id="sideRv"></span></button>${b("loyalty", "gift", "Rose Points")}${b("reports", "chart", "Reports")}
   <div class="lab">Store</div>${b("storefront", "store", "Storefront")}${b("delivery", "truck", "Delivery")}${b("payments", "card", "Payments")}${b("settings", "gear", "Settings")}
   <div style="margin-top:auto;padding-top:20px">${`<button onclick="window.open('index.html','_blank')">${ico("store")}View store</button><button onclick="logout()">${ico("out")}Sign out</button>`}</div>`;
 }
@@ -385,7 +420,7 @@ function go(page, arg) {
   window.scrollTo(0, 0); render();
 }
 function render() {
-  const m = $("#main"); $$(".fab").forEach((f) => f.remove());
+  const m = $("#main"); $$(".fab,.bulk").forEach((f) => f.remove());
   m.innerHTML = (VIEWS[A.page] || VIEWS.dash)();
   m.classList.remove("enter"); void m.offsetWidth; m.classList.add("enter");
   const back = !["dash", "orders", "products", "more"].includes(A.page) && innerWidth < 1000;
@@ -468,26 +503,35 @@ function topProducts(orders) {
 /* ── ORDERS ── */
 function orderCard(o, i = 0) {
   const nxt = { pending: "confirmed", confirmed: "shipped", shipped: "delivered" }[o.status];
-  return `<div class="oc" data-oid="${o.id}" style="--d:${Math.min(i, 10) * 0.04}s" onclick="openOrder('${o.id}')">
-    <div class="a"><b>${esc(o.order_no)}</b><span class="pill ${o.status}">${ST_TXT[o.status]}</span></div>
+  return `<div class="oc ${A.sel.has(o.id) ? "picked" : ""}" data-oid="${o.id}" style="--d:${Math.min(i, 10) * 0.04}s" onclick="A.selMode&&A.page==='orders'?pickOrder('${o.id}'):openOrder('${o.id}')">
+    <div class="a"><span style="display:flex;align-items:center;gap:10px"><span class="sel">${ico("check", "width:14px;height:14px;stroke-width:2.6")}</span><b>${esc(o.order_no)}</b></span><span class="pill ${o.status}">${ST_TXT[o.status]}</span></div>
     <div class="c"><div class="nm">${esc(o.customer_name)}<small>${esc(o.city || "")} · ${ago(o.created_at)} · ${(o.items || []).reduce((a, x) => a + x.qty, 0)} items · ${PAY_TXT[o.payment_method] || o.payment_method}${o.receipt_url ? " 🧾" : ""}</small></div><div class="tot">${rs(o.total)}</div></div>
+    ${o.tracking_no ? `<div class="muted" style="font-size:12px;margin-top:6px">🚚 ${esc(o.courier || "")} · ${esc(o.tracking_no)}</div>` : ""}${o.gift_message ? `<div class="muted" style="font-size:12px;margin-top:4px">🎁 Gift note</div>` : ""}
     <div class="act" onclick="event.stopPropagation()">${nxt ? `<button class="btn sm dark" style="flex:1" onclick="setStatus('${o.id}','${nxt}',this)">Mark ${ST_TXT[nxt].toLowerCase()}</button>` : ""}<a class="btn sm wa" href="${waLink(o)}" target="_blank" rel="noopener">${ico("wa", "width:18px;height:18px")}</a><a class="btn sm" href="tel:${esc(o.phone)}">${ico("phone", "width:16px;height:16px")}</a></div></div>`;
 }
 VIEWS.orders = () => {
   const q = A.oq.toLowerCase();
   const counts = Object.fromEntries(STATUSES.map((s) => [s, A.orders.filter((o) => o.status === s).length]));
   const list = A.orders.filter((o) => (A.ofilter === "all" || o.status === A.ofilter) && (!q || (o.order_no + o.customer_name + o.phone + o.city).toLowerCase().includes(q)));
-  return `<div class="search">${ico("search")}<input placeholder="Search name, phone, order no." value="${esc(A.oq)}" oninput="A.oq=this.value;clearTimeout(window._sq);window._sq=setTimeout(()=>{render();const i=$('.search input');i.focus();i.setSelectionRange(99,99)},250)"/></div>
-  <div class="chips"><button class="chip ${A.ofilter === "all" ? "on" : ""}" onclick="A.ofilter='all';render()">All <em>${A.orders.length}</em></button>${STATUSES.map((s) => `<button class="chip ${A.ofilter === s ? "on" : ""}" onclick="A.ofilter='${s}';render()">${ST_TXT[s]} <em>${counts[s]}</em></button>`).join("")}</div>
-  ${list.length ? `<div class="olist">${list.map(orderCard).join("")}</div>` : `<div class="empty"><div class="r"></div>No orders here.</div>`}`;
+  const bar = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><div class="vt"><button class="${A.oview === "list" ? "on" : ""}" onclick="setOView('list')">${ico("list", "width:16px;height:16px")}</button><button class="${A.oview === "board" ? "on" : ""}" onclick="setOView('board')">${ico("board", "width:16px;height:16px")}</button></div>
+    ${A.oview === "list" ? `<button class="btn sm" onclick="A.selMode=!A.selMode;A.sel.clear();render()">${A.selMode ? "Done" : "Select"}</button>` : `<span class="muted" style="font-size:12px">${innerWidth < 1000 ? "Hold & drag a card to move it" : "Drag cards between columns"}</span>`}</div>`;
+  const search = `<div class="search">${ico("search")}<input placeholder="Search name, phone, order no." value="${esc(A.oq)}" oninput="A.oq=this.value;clearTimeout(window._sq);window._sq=setTimeout(()=>{render();const i=$('.search input');i.focus();i.setSelectionRange(99,99)},250)"/></div>`;
+  if (A.oview === "board") {
+    const bl = A.orders.filter((o) => !q || (o.order_no + o.customer_name + o.phone + o.city).toLowerCase().includes(q));
+    setTimeout(initBoard);
+    return search + bar + `<div class="board" id="board">${STATUSES.map((s) => { const L = bl.filter((o) => o.status === s); return `<div class="col" data-st="${s}"><h4><span class="pill ${s}">${ST_TXT[s]}</span><span class="muted">${L.length}</span></h4>${L.slice(0, 60).map((o, i) => `<div class="kc" data-oid="${o.id}" style="animation-delay:${Math.min(i, 8) * 0.03}s"><div class="r2" style="margin:0"><b>${esc(o.order_no)}</b><span class="muted" style="font-size:11px">${ago(o.created_at)}</span></div><small>${esc(o.customer_name)} · ${esc(o.city || "")}</small><div class="r2"><span style="font-size:12px">${(o.items || []).reduce((a, x) => a + x.qty, 0)} items${o.receipt_url ? " · 🧾" : ""}</span><b class="serif" style="font-size:18px">${rs(o.total)}</b></div></div>`).join("") || `<p class="muted" style="font-size:12px;text-align:center;padding:20px 0">Drop here</p>`}</div>`; }).join("")}</div>`;
+  }
+  if (A.selMode) setTimeout(drawBulk);
+  return search + bar + `<div class="chips"><button class="chip ${A.ofilter === "all" ? "on" : ""}" onclick="A.ofilter='all';render()">All <em>${A.orders.length}</em></button>${STATUSES.map((s) => `<button class="chip ${A.ofilter === s ? "on" : ""}" onclick="A.ofilter='${s}';render()">${ST_TXT[s]} <em>${counts[s]}</em></button>`).join("")}</div>
+  ${list.length ? `<div class="olist ${A.selMode ? "selmode" : ""}">${list.map(orderCard).join("")}</div>` : `<div class="empty"><div class="r"></div>No orders here.</div>`}`;
 };
 function waLink(o, status = o.status) {
   const first = (o.customer_name || "").split(" ")[0];
   const msg = {
     pending: `Assalam o Alaikum ${first}! 🌹 Thank you for your Gulistan order *${o.order_no}* (${rs(o.total)}). Please confirm your address: ${o.address}, ${o.city}.`,
     confirmed: `Assalam o Alaikum ${first}! ✅ Your Gulistan order *${o.order_no}* is confirmed. Total: ${rs(o.total)}. We'll update you once it's shipped.`,
-    shipped: `Good news ${first}! 🚚 Your Gulistan order *${o.order_no}* is on its way.`,
-    delivered: `Hi ${first}! 🌹 Your order *${o.order_no}* has been delivered. We hope you love it — we'd love to see your glow on Instagram @gulistan_by_aj!`,
+    shipped: `Good news ${first}! 🚚 Your Gulistan order *${o.order_no}* is on its way.${o.tracking_no ? `\nCourier: ${o.courier || ""}\nTracking no: *${o.tracking_no}*` : ""}\nTrack here: ${STORE}#/track/${o.order_no}/${phoneDigits(o.phone).slice(-10)}`,
+    delivered: `Hi ${first}! 🌹 Your order *${o.order_no}* has been delivered. We hope you love it!${o.points_earned ? `\nYou've earned *${o.points_earned} Rose Points* 🌹` : ""}\n\nWould you rate your products? It takes 30 seconds:\n${STORE}#/review/${o.order_no}/${phoneDigits(o.phone).slice(-10)}`,
     cancelled: `Assalam o Alaikum ${first}. Your Gulistan order *${o.order_no}* has been cancelled. Please message us if you have any questions.`
   }[status];
   return "https://wa.me/" + phoneDigits(o.phone) + "?text=" + encodeURIComponent(msg);
@@ -502,31 +546,113 @@ function openOrder(id) {
     <div class="sec"><h3>Customer</h3><b style="font-size:17px">${esc(o.customer_name)}</b><div class="muted">${esc(o.phone)}</div><p style="margin-top:8px">${esc(o.address)}<br/><b>${esc(o.city)}</b></p>
       ${o.notes ? `<p style="margin-top:8px;padding:10px;background:var(--bg2);border-radius:10px;font-size:14px">📝 ${esc(o.notes)}</p>` : ""}
       <div class="f3" style="margin-top:12px"><a class="btn sm" href="tel:${esc(o.phone)}">${ico("phone", "width:16px;height:16px")} Call</a><a class="btn sm wa" href="https://wa.me/${phoneDigits(o.phone)}" target="_blank" rel="noopener">${ico("wa", "width:16px;height:16px")} Chat</a><button class="btn sm" onclick="navigator.clipboard?.writeText(${JSON.stringify(o.customer_name + "\n" + o.phone + "\n" + o.address + ", " + o.city).replace(/"/g, "&quot;")});toast('Address copied')">${ico("copy", "width:16px;height:16px")} Copy</button></div></div>
+    <div class="sec"><h3>Courier</h3><div class="f2"><div class="f"><label>Courier</label><select id="o-cr"><option value="">—</option>${COURIERS.map((c) => `<option ${o.courier === c ? "selected" : ""}>${c}</option>`).join("")}</select></div><div class="f"><label>Tracking no.</label><input id="o-tn" value="${esc(o.tracking_no || "")}"/></div></div>
+      <button class="btn sm" onclick="busy(this,async()=>{await DB.save('orders',{id:'${o.id}',courier:val('o-cr'),tracking_no:val('o-tn')});await refresh();toast('Courier saved');openOrder('${o.id}')})">Save courier</button></div>
+    ${o.gift_message ? `<div class="sec"><h3>🎁 Gift message</h3><p style="font-family:var(--serif);font-size:19px;font-style:italic">“${esc(o.gift_message)}”</p></div>` : ""}
     <div class="sec"><h3>Items</h3>${(o.items || []).map((i) => `<div class="row"><img src="${esc(i.image)}" alt=""/><div class="t"><b>${i.qty}× ${esc(i.name)}</b><small>${esc(i.size || "")}${i.selections?.length ? " · " + i.selections.map((s) => s.qty + "× " + esc(s.name)).join(", ") : ""}</small></div><span>${rs(i.line_total)}</span></div>`).join("")}
-      <div style="margin-top:8px"><div class="kv"><span>Subtotal</span><span>${rs(o.subtotal)}</span></div>${+o.discount ? `<div class="kv"><span>Discount ${o.coupon ? "(" + esc(o.coupon) + ")" : ""}</span><span>−${rs(o.discount)}</span></div>` : ""}${o.gift_bag ? `<div class="kv"><span>Gift bag 🎁</span><span>${rs(o.gift_fee)}</span></div>` : ""}<div class="kv"><span>Delivery</span><span>${+o.delivery_fee ? rs(o.delivery_fee) : "Free"}</span></div><div class="kv t"><span>Total</span><span>${rs(o.total)}</span></div></div></div>
+      <div style="margin-top:8px"><div class="kv"><span>Subtotal</span><span>${rs(o.subtotal)}</span></div>${+o.discount ? `<div class="kv"><span>Discount ${o.coupon ? "(" + esc(o.coupon) + ")" : ""}</span><span>−${rs(o.discount)}</span></div>` : ""}${+o.points_discount ? `<div class="kv"><span>Rose Points (${o.points_used})</span><span>−${rs(o.points_discount)}</span></div>` : ""}${o.gift_bag ? `<div class="kv"><span>Gift bag 🎁</span><span>${rs(o.gift_fee)}</span></div>` : ""}<div class="kv"><span>Delivery</span><span>${+o.delivery_fee ? rs(o.delivery_fee) : "Free"}</span></div><div class="kv t"><span>Total</span><span>${rs(o.total)}</span></div></div></div>
     <div class="sec"><h3>Payment</h3><b>${PAY_TXT[o.payment_method] || o.payment_method}</b>${o.receipt_url ? `<img class="rcpt" src="${esc(o.receipt_url)}" alt="Receipt" onclick="window.open(this.src)"/>` : o.payment_method !== "cod" ? `<p class="muted" style="font-size:13px">No receipt uploaded — ask on WhatsApp.</p>` : ""}</div>
     <div class="sec"><h3>Private note</h3><div class="f" style="margin:0"><textarea id="anote" placeholder="Only admins can see this">${esc(o.admin_note || "")}</textarea></div><button class="btn sm" style="margin-top:8px" onclick="busy(this,async()=>{await DB.save('orders',{id:'${o.id}',admin_note:val('anote')});await refresh();toast('Note saved')})">Save note</button></div>
     ${hist ? `<div class="sec"><h3>Timeline</h3>${hist}</div>` : ""}`,
     `<button class="btn" onclick="printOrder('${o.id}')">${ico("print")} Print</button><button class="btn red" onclick="delOrder('${o.id}')">${ico("trash")}</button>`);
 }
-async function setStatus(id, st, btn, reopen) {
-  await busy(btn, async () => {
-    await DB.save("orders", { id, status: st }); await refresh();
+async function setStatus(id, st, btn, reopen, extra) {
+  const o = A.orders.find((x) => x.id === id);
+  if (st === "shipped" && !extra && o && !o.tracking_no) return shipSheet(id, reopen);
+  await busy(btn || document.createElement("button"), async () => {
+    await DB.save("orders", { id, status: st, ...(extra || {}) }); await refresh();
     toast(`Marked ${ST_TXT[st].toLowerCase()}`); if (reopen) openOrder(id); render();
   });
 }
+function shipSheet(id, reopen) {
+  const o = A.orders.find((x) => x.id === id);
+  sheet("Ship " + esc(o.order_no), `<p class="muted" style="margin-bottom:12px">Add courier details — they go into the WhatsApp message and the customer's tracking page.</p>
+    <div class="f"><label>Courier</label><select id="sh-cr">${COURIERS.map((c) => `<option>${c}</option>`).join("")}</select></div><div class="f"><label>Tracking no. (optional)</label><input id="sh-tn" placeholder="e.g. 1234567890"/></div>`,
+    `<button class="btn" onclick="closeSheet();setStatus('${id}','shipped',null,${!!reopen},{courier:'',tracking_no:''})">Skip</button><button class="btn dark" onclick="const e={courier:val('sh-cr'),tracking_no:val('sh-tn')};closeSheet();setStatus('${id}','shipped',null,${!!reopen},e)">Mark shipped</button>`);
+}
 async function delOrder(id) { const o = A.orders.find((x) => x.id === id); if (!(await ask(`Delete order <b>${esc(o.order_no)}</b>? This cannot be undone.`))) return openOrder(id); await DB.remove("orders", id); await refresh(); render(); toast("Order deleted"); }
-function printOrder(id) {
-  const o = A.orders.find((x) => x.id === id), st = A.settings.store || {};
-  $("#print").innerHTML = `<div style="font-family:Jost,sans-serif;padding:30px;color:#000;max-width:620px">
+function printOrder(id) { printOrders([id]); }
+function printOrders(ids) {
+  const st = A.settings.store || {};
+  $("#print").innerHTML = ids.map((id) => { const o = A.orders.find((x) => x.id === id); return `<div style="font-family:Jost,sans-serif;padding:30px;color:#000;max-width:620px;page-break-after:always">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #000;padding-bottom:14px"><img src="assets/logo-full.png" style="width:170px"/><div style="text-align:right"><b style="font-size:20px">${esc(o.order_no)}</b><br/>${fdt(o.created_at)}</div></div>
     <div style="margin:16px 0"><b>Ship to:</b><br/>${esc(o.customer_name)}<br/>${esc(o.phone)}<br/>${esc(o.address)}<br/><b>${esc(o.city)}</b></div>
     <table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="border-bottom:1px solid #000"><th align="left">Item</th><th>Qty</th><th align="right">Amount</th></tr>
     ${(o.items || []).map((i) => `<tr style="border-bottom:1px solid #ddd"><td style="padding:6px 0">${esc(i.name)} ${esc(i.size || "")}${i.selections?.length ? `<br/><small>${i.selections.map((s) => s.qty + "× " + esc(s.name)).join(", ")}</small>` : ""}</td><td align="center">${i.qty}</td><td align="right">${rs(i.line_total)}</td></tr>`).join("")}</table>
     <div style="margin-top:12px;text-align:right;font-size:14px">Subtotal ${rs(o.subtotal)}<br/>${+o.discount ? `Discount −${rs(o.discount)}<br/>` : ""}${o.gift_bag ? `Gift bag ${rs(o.gift_fee)}<br/>` : ""}Delivery ${rs(o.delivery_fee)}<br/><b style="font-size:20px">Total ${rs(o.total)}</b><br/>${PAY_TXT[o.payment_method]}${o.payment_method === "cod" ? ` — collect ${rs(o.total)}` : ""}</div>
-    <p style="margin-top:30px;text-align:center;font-size:12px">Thank you for shopping with Gulistan by AJ · ${esc(st.phone || "")}</p></div>`;
+    ${o.gift_message ? `<div style="margin-top:20px;padding:14px;border:1px dashed #000;font-style:italic">🎁 ${esc(o.gift_message)}</div>` : ""}${o.tracking_no ? `<p style="margin-top:10px">Courier: ${esc(o.courier || "")} · ${esc(o.tracking_no)}</p>` : ""}
+    <p style="margin-top:30px;text-align:center;font-size:12px">Thank you for shopping with Gulistan by AJ · ${esc(st.phone || "")}</p></div>`; }).join("");
   setTimeout(() => window.print(), 300);
 }
+
+function setOView(v) { A.oview = v; localStorage.setItem("gl_oview", v); A.selMode = false; A.sel.clear(); render(); }
+function initBoard() {
+  const board = $("#board"); if (!board) return;
+  let drag = null, ghost = null, src = null, timer = null, sx = 0, sy = 0, over = null;
+  const colAt = (x, y) => document.elementsFromPoint(x, y).find((e) => e.classList?.contains("col"));
+  const start = (e) => {
+    const r = src.getBoundingClientRect(); ghost = src.cloneNode(true); ghost.classList.add("drag");
+    Object.assign(ghost.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px" }); document.body.appendChild(ghost);
+    src.classList.add("ghost"); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top }; try { navigator.vibrate && navigator.vibrate(20); } catch (x) {}
+  };
+  $$(".kc", board).forEach((c) => {
+    c.onpointerdown = (e) => {
+      src = c; sx = e.clientX; sy = e.clientY; c.setPointerCapture(e.pointerId);
+      if (e.pointerType === "touch") timer = setTimeout(() => start(e), 260);
+    };
+    c.onpointermove = (e) => {
+      if (!src) return;
+      if (!drag) { if (e.pointerType !== "touch" && Math.hypot(e.clientX - sx, e.clientY - sy) > 6) start(e); else if (e.pointerType === "touch" && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) { clearTimeout(timer); src = null; } return; }
+      e.preventDefault(); ghost.style.left = e.clientX - drag.dx + "px"; ghost.style.top = e.clientY - drag.dy + "px";
+      const col = colAt(e.clientX, e.clientY); if (over !== col) { over?.classList.remove("over"); over = col; over?.classList.add("over"); }
+      const br = board.getBoundingClientRect(); if (e.clientX > br.right - 40) board.scrollLeft += 12; else if (e.clientX < br.left + 40) board.scrollLeft -= 12;
+    };
+    c.onpointerup = c.onpointercancel = async (e) => {
+      clearTimeout(timer); const was = drag, card = src; src = null; drag = null;
+      if (!was) { if (card && Math.hypot(e.clientX - sx, e.clientY - sy) < 6) openOrder(card.dataset.oid); return; }
+      ghost.remove(); card.classList.remove("ghost"); over?.classList.remove("over");
+      const col = over; over = null; if (!col) return;
+      const st = col.dataset.st, o = A.orders.find((x) => x.id === card.dataset.oid);
+      if (o && st !== o.status) { col.insertBefore(card, col.children[1] || null); await setStatus(o.id, st, null); }
+    };
+  });
+}
+function pickOrder(id) { A.sel.has(id) ? A.sel.delete(id) : A.sel.add(id); $(`[data-oid="${id}"]`)?.classList.toggle("picked", A.sel.has(id)); drawBulk(); }
+function drawBulk() {
+  $(".bulk")?.remove(); if (!A.selMode) return;
+  document.body.insertAdjacentHTML("beforeend", `<div class="bulk"><b>${A.sel.size} selected</b>
+    <button onclick="bulkSet('confirmed')">Confirm</button><button onclick="bulkSet('shipped')">Ship</button><button onclick="bulkSet('delivered')">Deliver</button><button onclick="A.sel.size&&printOrders([...A.sel])">Print</button><button onclick="A.selMode=false;A.sel.clear();render()">✕</button></div>`);
+}
+async function bulkSet(st) {
+  if (!A.sel.size) return toast("Select some orders first");
+  const ids = [...A.sel]; toast(`Updating ${ids.length} orders…`);
+  for (const id of ids) { try { await DB.save("orders", { id, status: st }); } catch (e) { toast("⚠ " + e.message); } }
+  await refresh(); A.sel.clear(); A.selMode = false; render(); toast(`${ids.length} orders marked ${ST_TXT[st].toLowerCase()}`);
+}
+
+/* ── REVIEWS ── */
+const starStr = (v) => `<span class="stars">${"★".repeat(v)}<span class="e">${"★".repeat(5 - v)}</span></span>`;
+VIEWS.reviews = () => {
+  const all = A.reviews || [], L = all.filter((r) => (A.rvf === "pending" ? !r.approved : r.approved));
+  return `<div class="chips"><button class="chip ${A.rvf === "pending" ? "on" : ""}" onclick="A.rvf='pending';render()">Waiting <em>${all.filter((r) => !r.approved).length}</em></button><button class="chip ${A.rvf === "approved" ? "on" : ""}" onclick="A.rvf='approved';render()">Live <em>${all.filter((r) => r.approved).length}</em></button></div>
+  <p class="muted" style="font-size:12px;margin-bottom:12px">Only customers with a delivered order can review. Approve to show it on the store.</p>
+  ${L.length ? L.map((r, i) => { const p = P(r.product_id); return `<div class="rvw" style="animation-delay:${i * 0.04}s"><div class="row" style="padding:0 0 10px"><img src="${esc(p?.images?.[0] || "")}" alt=""/><div class="t"><b>${esc(p?.name || r.product_id)}</b><small>${esc(r.name)} · ${esc(r.city || "")} · ${esc(r.order_no || "")} · ${ago(r.created_at)}</small></div></div>
+    ${starStr(r.rating)}${r.body ? `<p style="margin-top:6px">${esc(r.body)}</p>` : ""}
+    <div class="f2" style="margin-top:12px"><button class="btn sm ${r.approved ? "" : "dark"}" onclick="rvToggle('${r.id}',this)">${r.approved ? "Hide" : "Approve"}</button><button class="btn sm red" onclick="rvDel('${r.id}')">${ico("trash", "width:16px;height:16px")} Delete</button></div></div>`; }).join("") : `<div class="empty"><div class="r"></div>${A.rvf === "pending" ? "No reviews waiting." : "No live reviews yet."}</div>`}`;
+};
+async function rvToggle(id, btn) { const r = A.reviews.find((x) => x.id === id); await busy(btn, async () => { await DB.save("reviews", { ...r, approved: !r.approved }); await refresh(); render(); toast(r.approved ? "Hidden" : "Approved — now live ✨"); }); }
+async function rvDel(id) { if (!(await ask("Delete this review?"))) return; await DB.remove("reviews", id); await refresh(); render(); toast("Deleted"); }
+
+/* ── ROSE POINTS ── */
+VIEWS.loyalty = () => {
+  const L = A.settings.loyalty || {};
+  const issued = A.orders.filter((o) => o.status === "delivered").reduce((a, o) => a + (o.points_earned || 0), 0), used = A.orders.filter((o) => o.status !== "cancelled").reduce((a, o) => a + (o.points_used || 0), 0);
+  return `<div class="kpis" style="grid-template-columns:1fr 1fr;margin-bottom:14px"><div class="kpi dark"><small>Points issued</small><b>${issued}</b></div><div class="kpi"><small>Points redeemed</small><b>${used}</b><div class="sub">= ${rs(used * (L.point_value || 1))}</div></div></div>
+  <div class="sec">${swRow("lp-on", !!L.enabled, "Rose Points on", "Customers earn points on delivered orders")}
+    <div class="f3"><div class="f"><label>Earn per Rs 100</label><input id="lp-earn" type="number" value="${L.earn_per_100 ?? 5}"/><div class="hint">points</div></div><div class="f"><label>1 point =</label><input id="lp-val" type="number" value="${L.point_value ?? 1}"/><div class="hint">rupees</div></div><div class="f"><label>Min to redeem</label><input id="lp-min" type="number" value="${L.min_redeem ?? 100}"/><div class="hint">points</div></div></div>
+    <p class="muted" style="font-size:13px">With these settings a Rs 2,000 order earns <b>${Math.floor(20 * (L.earn_per_100 ?? 5))}</b> points (worth ${rs(Math.floor(20 * (L.earn_per_100 ?? 5)) * (L.point_value ?? 1))}).</p></div>
+  <button class="btn dark block" onclick="busy(this,async()=>{await DB.saveSetting('loyalty',{enabled:swVal('lp-on'),earn_per_100:num('lp-earn')||0,point_value:num('lp-val')||1,min_redeem:num('lp-min')||0});await refresh();render();toast('Saved')})">Save Rose Points</button>`;
+};
 
 /* ── PRODUCTS ── */
 function productRow(p) {
@@ -640,7 +766,7 @@ async function delCat(id) {
 /* ── CUSTOMERS ── */
 function customers() {
   const m = {};
-  A.orders.forEach((o) => { const k = phoneDigits(o.phone); m[k] = m[k] || { phone: o.phone, name: o.customer_name, city: o.city, orders: [], spent: 0, last: o.created_at }; m[k].orders.push(o); if (valid(o)) m[k].spent += +o.total; if (new Date(o.created_at) > new Date(m[k].last)) { m[k].last = o.created_at; m[k].name = o.customer_name; m[k].city = o.city; } });
+  A.orders.forEach((o) => { const k = phoneDigits(o.phone); m[k] = m[k] || { phone: o.phone, name: o.customer_name, city: o.city, orders: [], spent: 0, pts: 0, last: o.created_at }; m[k].orders.push(o); if (valid(o)) { m[k].spent += +o.total; m[k].pts -= o.points_used || 0; } if (o.status === "delivered") m[k].pts += o.points_earned || 0; if (new Date(o.created_at) > new Date(m[k].last)) { m[k].last = o.created_at; m[k].name = o.customer_name; m[k].city = o.city; } });
   return Object.values(m).sort((a, b) => b.spent - a.spent);
 }
 VIEWS.customers = () => {
@@ -653,7 +779,7 @@ VIEWS.customers = () => {
 function openCust(k) {
   const c = customers().find((x) => phoneDigits(x.phone) === k);
   sheet(esc(c.name), `<p class="muted">${esc(c.phone)} · ${esc(c.city || "")}</p><div class="f2" style="margin:12px 0"><a class="btn wa" href="https://wa.me/${k}" target="_blank" rel="noopener">${ico("wa")} WhatsApp</a><a class="btn" href="tel:${esc(c.phone)}">${ico("phone")} Call</a></div>
-  <div class="kpis" style="grid-template-columns:1fr 1fr;margin-bottom:12px"><div class="kpi"><small>Orders</small><b>${c.orders.length}</b></div><div class="kpi"><small>Spent</small><b>${rs(c.spent)}</b></div></div>${c.orders.map(orderCard).join("")}`);
+  <div class="kpis" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:12px"><div class="kpi"><small>Orders</small><b>${c.orders.length}</b></div><div class="kpi"><small>Spent</small><b style="font-size:22px">${rs(c.spent)}</b></div><div class="kpi"><small>Points</small><b>${c.pts}</b></div></div>${c.orders.map(orderCard).join("")}`);
 }
 
 /* ── REPORTS ── */
@@ -742,12 +868,21 @@ VIEWS.storefront = () => {
   return `<div class="sec"><h3>Announcement bar</h3><div class="f"><label>Messages (one per line)</label><textarea id="sf-ann">${esc((A.settings.announcement || []).join("\n"))}</textarea></div></div>
   <div class="sec"><h3>Home hero</h3><div class="f"><label>Small line</label><input id="sf-eb" value="${esc(h.eyebrow || "")}"/></div><div class="f"><label>Headline</label><input id="sf-t" value="${esc(h.title || "")}"/></div><div class="f"><label>Highlighted word (gold, italic)</label><input id="sf-hl" value="${esc(h.highlight || "")}"/></div><div class="f"><label>Text</label><textarea id="sf-sub">${esc(h.subtitle || "")}</textarea></div>
     <label class="muted" style="font-size:10px;letter-spacing:.2em;text-transform:uppercase">Hero image</label><div class="imgs" style="margin-top:6px;grid-template-columns:repeat(3,1fr)"><div class="im"><img id="sf-img" src="${esc(h.image || "")}" alt=""/></div><label class="add"><input type="file" accept="image/*" style="display:none" onchange="(async()=>{const u=await DB.uploadMedia(this.files[0]);$('#sf-img').src=u;toast('Image ready — tap Save')})()"/><span>${ico("image")}<br/>Change</span></label></div></div>
+  <div class="sec"><h3>Stories</h3><p class="muted" style="font-size:12px;margin-bottom:6px">Round stories at the top of the home page.</p><div id="stList">${(A.settings.stories || []).map(storyRow).join("")}</div><button class="btn sm" onclick="$('#stList').insertAdjacentHTML('beforeend',storyRow({title:'',text:'',cta:'Shop now',link:'#/shop',image:''}))">${ico("plus")} Add story</button></div>
   <div class="sec"><h3>Trust strip</h3><div class="f"><label>Points (one per line)</label><textarea id="sf-trust">${esc((A.settings.trust || []).join("\n"))}</textarea></div></div>
   <div class="f2"><button class="btn" onclick="window.open('index.html','_blank')">${ico("store")} Preview</button><button class="btn dark" onclick="saveFront(this)">Save storefront</button></div>`;
 };
+function storyRow(x) {
+  const opts = A.products.filter((p) => p.active).map((p) => `<option value="#/p/${p.id}">${esc(p.name)}</option>`).join("") + A.categories.map((c) => `<option value="#/shop/${c.id}">${esc(c.name)} (category)</option>`).join("");
+  return `<div class="stl"><label style="cursor:pointer;position:relative"><img src="${esc(x.image)}" alt="" style="background:var(--bg2)"/><input type="file" accept="image/*" style="display:none" onchange="(async(i)=>{const u=await DB.uploadMedia(i.files[0]);i.previousElementSibling.src=u;toast('Image ready — tap Save')})(this)"/></label>
+    <div style="flex:1;display:grid;gap:6px"><input class="st-t" placeholder="Title" value="${esc(x.title)}" style="height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card)"/><input class="st-x" placeholder="Text" value="${esc(x.text || "")}" style="height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card)"/>
+    <div class="f2" style="gap:6px"><input class="st-c" placeholder="Button text" value="${esc(x.cta || "")}" style="height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card)"/><select class="st-l" style="height:38px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--card)"><option value="${esc(x.link || "")}">${esc(x.link || "Link…")}</option>${opts}</select></div></div>
+    <button class="ib" style="width:34px;height:34px" onclick="this.closest('.stl').remove()" aria-label="Remove">${ico("x")}</button></div>`;
+}
 async function saveFront(btn) {
   await busy(btn, async () => {
     await DB.saveSetting("announcement", lines("sf-ann")); await DB.saveSetting("trust", lines("sf-trust"));
+    await DB.saveSetting("stories", $$(".stl").map((r) => ({ image: r.querySelector("img").getAttribute("src") || "", title: r.querySelector(".st-t").value.trim(), text: r.querySelector(".st-x").value.trim(), cta: r.querySelector(".st-c").value.trim(), link: r.querySelector(".st-l").value.trim() })).filter((x) => x.title && x.image));
     await DB.saveSetting("hero", { eyebrow: val("sf-eb"), title: val("sf-t"), highlight: val("sf-hl"), subtitle: val("sf-sub"), image: $("#sf-img").getAttribute("src") });
     await refresh(); toast("Storefront saved ✨");
   });

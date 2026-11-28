@@ -517,6 +517,170 @@ body.nowa .wa{transform:scale(0)}
 .empty p{color:var(--muted);margin:8px 0 22px}
 .demo-note{font-size:11px;text-align:center;color:var(--muted);padding:10px;letter-spacing:.06em}
 .faq summary{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:15px}
+
+/* ════════ PREMIUM LAYER ════════ */
+body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;opacity:.045;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body.dark::after{mix-blend-mode:screen;opacity:.035}
+#prog{position:fixed;top:0;left:0;right:0;height:2px;z-index:210;background:linear-gradient(90deg,var(--gold-l),var(--gold));transform:scaleX(0);transform-origin:left;pointer-events:none}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:hidden}
+
+/* cursor */
+.mcur{position:fixed;top:0;left:0;z-index:300;pointer-events:none;border-radius:50%;display:none}
+.mcur.dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--ink)}
+.mcur.ring{width:38px;height:38px;margin:-19px 0 0 -19px;border:1px solid var(--ink);opacity:.35;display:none;align-items:center;justify-content:center;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--bg);transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),opacity .35s,background .35s,border-color .35s}
+.mcur.ring.hov{width:58px;height:58px;margin:-29px 0 0 -29px;opacity:.25;background:var(--gold-l);border-color:transparent}
+.mcur.ring.view{width:86px;height:86px;margin:-43px 0 0 -43px;opacity:1;background:var(--ink);border-color:var(--ink)}
+.mcur.ring.view::after{content:"View"}
+@media (hover:hover) and (pointer:fine){.mcur.dot{display:block}.mcur.ring{display:flex}body.cursor-on,body.cursor-on a,body.cursor-on button,body.cursor-on label{cursor:none}}
+
+/* image reveal */
+.rv{clip-path:inset(0 0 100% 0);transition:clip-path 1.4s var(--ease)}
+.rv.in{clip-path:inset(0 0 0 0)}
+.rv img{transform:scale(1.15);transition:transform 1.8s var(--ease)}.rv.in img{transform:scale(1)}
+
+/* stories */
+.stories{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;padding:18px 20px 4px;margin:0}
+.stories::-webkit-scrollbar{display:none}
+.sty{flex-shrink:0;width:72px;text-align:center;font-size:11px;letter-spacing:.04em;color:var(--ink2);opacity:0;animation:up .7s var(--ease) forwards}
+.sty .rg{width:72px;height:72px;border-radius:50%;padding:2.5px;background:conic-gradient(from 210deg,#D9B26A,var(--rose),#8F7D56,#D9B26A);transition:transform .3s var(--spring)}
+.sty.seen .rg{background:var(--line)}
+.sty:active .rg{transform:scale(.92)}
+.sty .rg i{display:block;width:100%;height:100%;border-radius:50%;border:2.5px solid var(--bg);background-size:cover;background-position:center}
+.sty span{display:block;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:1024px){.stories{justify-content:center;padding-top:26px}}
+#story{position:fixed;inset:0;z-index:150;background:#0d0b09;color:#fff;display:none;user-select:none;-webkit-user-select:none;touch-action:none}
+#story.on{display:block;animation:storyIn .45s var(--ease)}
+@keyframes storyIn{from{opacity:0;transform:scale(.94)}}
+#story .im{position:absolute;inset:0;background-size:cover;background-position:center;animation:kb 9s ease-out forwards}
+#story .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 24%,transparent 50%,rgba(0,0,0,.8) 100%)}
+#story .bars{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;display:flex;gap:4px;z-index:3}
+#story .bars i{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+#story .bars i b{display:block;height:100%;width:0;background:#fff}
+#story .bars i.done b{width:100%}
+#story .bars i.cur b{animation:sbar 5s linear forwards}
+#story.paused .bars i.cur b{animation-play-state:paused}
+@keyframes sbar{to{width:100%}}
+#story .hd{position:absolute;top:calc(24px + env(safe-area-inset-top,0px));left:14px;right:14px;display:flex;align-items:center;gap:10px;z-index:3;font-size:13px}
+#story .hd .av{width:34px;height:34px;border-radius:50%;background:#292520 url(assets/rose.png) center/45% no-repeat;border:1px solid #D9B26A}
+#story .hd button{margin-left:auto;color:#fff}
+#story .tx{position:absolute;left:22px;right:22px;bottom:calc(40px + env(safe-area-inset-bottom,0px));z-index:3}
+#story .tx h3{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1;animation:up .7s var(--ease) both .1s}
+#story .tx p{font-weight:300;font-size:17px;margin:12px 0 22px;max-width:420px;opacity:.9;animation:up .7s var(--ease) both .2s}
+#story .tx .btn{background:#fff;color:#14110E;border-color:#fff;animation:up .7s var(--ease) both .3s}
+#story .tap{position:absolute;top:0;bottom:0;z-index:2}
+#story .tap.l{left:0;width:33%}#story .tap.r{right:0;width:67%}
+@media(min-width:1024px){#story .frame{position:absolute;left:50%;top:50%;width:420px;height:min(92vh,746px);transform:translate(-50%,-50%);border-radius:14px;overflow:hidden}}
+@media(max-width:1023px){#story .frame{position:absolute;inset:0}}
+
+/* quiz band + quiz */
+.qband{position:relative;overflow:hidden;background:#292520;color:#F3EEE4;padding:40px 24px;display:grid;gap:18px;align-items:center}
+.qband h3{font-family:var(--serif);font-weight:400;font-size:36px;line-height:1.05}
+.qband h3 em{color:#D9B26A}
+.qband p{color:#CFC6B8;font-weight:300}
+.qband .btn{border-color:#F3EEE4;color:#F3EEE4;justify-self:start}
+.qband .btn:hover{background:#F3EEE4;color:#292520}
+.qband .orb{position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(217,178,106,.35),transparent 70%);animation:floaty 7s ease-in-out infinite}
+.qband .rose-bg{position:absolute;right:18px;bottom:-10px;width:70px;height:136px;background:url(assets/rose.png) center/contain no-repeat;opacity:.35}
+@media(min-width:1024px){.qband{grid-template-columns:1.3fr 1fr;padding:70px}.qband h3{font-size:56px}.qband .btn{justify-self:end}}
+#quiz{position:fixed;inset:0;z-index:140;background:var(--bg);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .6s var(--ease)}
+#quiz.on{transform:none}
+#quiz .qh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+#quiz .qp{height:2px;background:var(--line);margin:0 20px}
+#quiz .qp i{display:block;height:100%;background:var(--gold);transition:width .6s var(--ease)}
+#quiz .qb{flex:1;overflow:auto;padding:30px 20px 40px;max-width:720px;margin:0 auto;width:100%}
+#quiz h2{font-family:var(--serif);font-weight:400;font-size:38px;line-height:1.05;margin:10px 0 26px;animation:up .6s var(--ease) both}
+.qopts{display:grid;gap:10px}
+.qo{display:flex;align-items:center;gap:16px;padding:18px;border:1px solid var(--line);background:var(--card);text-align:left;transition:all .3s var(--ease);opacity:0;animation:up .6s var(--ease) forwards}
+.qo:hover{border-color:var(--gold)}.qo:active{transform:scale(.98)}
+.qo.on{border-color:var(--ink);background:color-mix(in srgb,var(--gold) 10%,var(--card))}
+.qo .em{font-size:26px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--bg2)}
+.qo b{display:block;font-weight:500}.qo small{color:var(--muted)}
+.qres{display:grid;gap:12px}
+.qr{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid var(--line);background:var(--card);opacity:0;animation:up .6s var(--ease) forwards}
+.qr img{width:70px;height:88px;object-fit:cover}
+.qr .m{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-d)}
+.qr .n{font-family:var(--serif);font-size:20px;line-height:1.1}
+
+/* lightbox */
+#lb{position:fixed;inset:0;z-index:160;background:#0d0b09;display:none;touch-action:none}
+#lb.on{display:block;animation:fade .35s ease}
+#lb .tr{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#lb .tr::-webkit-scrollbar{display:none}
+#lb .sl{flex:0 0 100%;height:100%;scroll-snap-align:center;display:grid;place-items:center;overflow:hidden}
+#lb .sl img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .35s var(--ease);will-change:transform}
+#lb .x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:2;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}
+#lb .ct{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:#fff;font-size:12px;letter-spacing:.2em;opacity:.7}
+.gal .track>div{cursor:zoom-in}
+.gal .track img{transition:transform .5s var(--ease)}
+
+/* rating */
+.stars{display:inline-flex;gap:1px;color:var(--gold);font-size:12px;letter-spacing:1px}
+.stars .e{color:var(--line)}
+.rate{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:4px}
+.rsum{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;padding:22px;background:var(--card);border:1px solid var(--line)}
+.rsum .big{font-family:var(--serif);font-size:56px;line-height:1}
+.rbar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.rbar i{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.rbar i b{display:block;height:100%;background:var(--gold);transform-origin:left;animation:growx 1s var(--ease) both}
+.rv-card{padding:20px 0;border-bottom:1px solid var(--line)}
+.rv-card .who{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.rv-card .vb{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ok)}
+.rv-card p{margin-top:8px;color:var(--ink2);font-weight:300}
+.sin{display:flex;gap:6px;margin:8px 0 12px}
+.sin button{font-size:30px;line-height:1;color:var(--line);transition:transform .3s var(--spring),color .2s}
+.sin button.on{color:var(--gold)}
+.sin button:active{transform:scale(1.3)}
+
+/* FBT */
+.fbt{margin-top:26px;padding:18px;border:1px solid var(--line);background:var(--card)}
+.fbt h4{font-family:var(--serif);font-weight:500;font-size:21px;margin-bottom:12px}
+.fbt .its{display:flex;align-items:center;gap:8px}
+.fbt .it{position:relative;flex:1;max-width:96px}
+.fbt .it img{width:100%;aspect-ratio:4/5;object-fit:cover;transition:opacity .3s,filter .3s}
+.fbt .it.off img{opacity:.35;filter:grayscale(1)}
+.fbt .plus{color:var(--muted);font-size:20px}
+.fbt .ck{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;transition:transform .3s var(--spring)}
+.fbt .it.off .ck{background:var(--card);color:transparent;border:1px solid var(--muted)}
+.fbt .ck svg{width:13px;height:13px;stroke-width:2.4}
+.fbt .ls{margin-top:12px;font-size:13px}
+.fbt .ls div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.fbt .ls div span:last-child{white-space:nowrap}
+.fbt .ls div.off{opacity:.4;text-decoration:line-through}
+
+/* bundle box */
+.bbox{display:flex;gap:8px;padding:14px;background:linear-gradient(180deg,var(--bg2),color-mix(in srgb,var(--gold) 12%,var(--bg2)));margin-bottom:14px;position:relative;border:1px solid var(--line)}
+.bbox::before{content:"Your box";position:absolute;top:-9px;left:12px;font-size:9px;letter-spacing:.24em;text-transform:uppercase;background:var(--card);padding:1px 8px;color:var(--gold-d)}
+.slot{flex:1;aspect-ratio:4/5;border:1.5px dashed color-mix(in srgb,var(--gold) 55%,transparent);display:grid;place-items:center;color:var(--gold);font-family:var(--serif);font-size:22px;overflow:hidden;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.slot.f{border-style:solid;border-color:transparent;animation:slotIn .55s var(--spring)}
+.slot img{width:100%;height:100%;object-fit:cover}
+@keyframes slotIn{0%{transform:scale(.6) translateY(-20px);opacity:0}100%{transform:none;opacity:1}}
+
+/* added drawer */
+#added{position:fixed;left:10px;right:10px;bottom:calc(var(--tab-h) + var(--safe-b) + 10px);z-index:110;background:var(--card);box-shadow:var(--shadow-lg);border:1px solid var(--line);padding:16px;transform:translateY(130%);opacity:0;transition:transform .6s var(--spring),opacity .4s;max-width:440px;margin:0 auto}
+#added.on{transform:none;opacity:1}
+#added .tp{display:flex;gap:12px;align-items:center}
+#added .tp img{width:54px;height:68px;object-fit:cover}
+#added .tp b{font-family:var(--serif);font-size:19px;font-weight:500;line-height:1.15;display:block}
+#added .ok{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ok);display:flex;align-items:center;gap:6px}
+#added .ok svg{width:14px;height:14px;stroke-width:2.4}
+#added .fbar{margin:14px 0 6px}
+#added .fm{font-size:12px;color:var(--muted)}
+#added .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#added .bt .btn{height:46px;padding:0 10px;font-size:11px}
+#added .x{position:absolute;top:8px;right:8px;color:var(--muted)}
+.tabs.hide~#added{bottom:calc(88px + var(--safe-b))}
+@media(min-width:1024px){#added{left:auto;right:30px;top:96px;bottom:auto;transform:translateY(-20px);width:380px}}
+
+/* checkout extras */
+.ptsbox{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--gold-l);background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 10%,var(--card)),var(--card));cursor:pointer}
+.ptsbox .rz{width:40px;height:40px;border-radius:50%;background:#292520 url(assets/rose.png) center/40% no-repeat;flex-shrink:0}
+.ptsbox b{display:block;font-weight:500}.ptsbox small{color:var(--muted);font-size:12px}
+.giftmsg{overflow:hidden;max-height:0;transition:max-height .5s var(--ease)}
+.giftmsg.on{max-height:200px}
+.ptscard{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;background:linear-gradient(120deg,#3A2F22,#1E1B17);color:#F3EEE4;margin-top:12px;position:relative;overflow:hidden}
+.ptscard b{font-family:var(--serif);font-size:34px;font-weight:500;line-height:1;color:#D9B26A}
+.ptscard small{color:#B9B0A2;font-size:12px;display:block}
+.ptscard::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.12) 50%,transparent 65%);transform:translateX(-100%);animation:shine 4s ease-in-out infinite}
+.trk{display:flex;justify-content:space-between;align-items:center;padding:14px;background:var(--bg2);margin-top:14px;font-size:14px}
 </style>
 </head>
 <body>
@@ -564,12 +728,18 @@ body.nowa .wa{transform:scale(0)}
 <a class="wa" id="waFloat" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg></a>
 <div class="ptr" id="ptr"><i></i></div>
 <div class="scrim" id="scrim" onclick="closeSheets()"></div>
-<div class="sheet" id="sheet"></div>
+<div class="sheet" id="sheet" data-lenis-prevent></div>
 <div class="search" id="search">
   <div class="bar"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="Search Gulistan…" autocomplete="off" oninput="doSearch(this.value)"/><button class="ib" onclick="closeSearch()" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
-  <div class="res" id="res"></div>
+  <div class="res" id="res" data-lenis-prevent></div>
 </div>
 <div class="toast" id="toast"><svg class="i"><use href="#i-check"/></svg><span></span></div>
+<div id="prog"></div>
+<div class="mcur dot" id="curDot"></div><div class="mcur ring" id="curRing"></div>
+<div id="story" data-lenis-prevent><div class="frame" id="storyFrame"></div></div>
+<div id="quiz" data-lenis-prevent></div>
+<div id="lb" data-lenis-prevent><button class="x" onclick="closeLB()" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><div class="tr" id="lbTr"></div><div class="ct" id="lbCt"></div></div>
+<div id="added" role="status"></div>
 
 <svg width="0" height="0" style="position:absolute">
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6.5H9V21H4.5a1 1 0 0 1-1-1z"/></symbol>
@@ -606,6 +776,7 @@ body.nowa .wa{transform:scale(0)}
 <script src="config.js"></script>
 <script src="assets/seed.js"></script>
 <script src="assets/db.js"></script>
+<script src="assets/lenis.min.js"></script>
 <script>
 /* ════════════ STATE ════════════ */
 const $ = (s, el = document) => el.querySelector(s);
@@ -617,7 +788,8 @@ const ico = (n, cls = "i") => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
 const S = {
   store: null, loading: true,
   cart: ls.get("gl_cart", []), wish: ls.get("gl_wish", []), profile: ls.get("gl_profile", {}), myOrders: ls.get("gl_my_orders", []),
-  gift: ls.get("gl_gift", false), coupon: null, sort: "featured", pay: "cod", receipt: null, lastOrder: null, pdQty: 1, pick: {}
+  gift: ls.get("gl_gift", false), coupon: null, sort: "featured", pay: "cod", receipt: null, lastOrder: null, pdQty: 1, pick: {}, pickOrder: [],
+  recent: ls.get("gl_recent", []), isGift: false, giftMsg: "", usePts: false, pts: null
 };
 const STATUS = ["pending", "confirmed", "shipped", "delivered"];
 const STATUS_TXT = { pending: "Order placed", confirmed: "Confirmed", shipped: "On the way", delivered: "Delivered", cancelled: "Cancelled" };
@@ -628,6 +800,10 @@ const off = (p) => (p.compare_price && p.compare_price > p.price ? Math.round((1
 const inStock = (p) => p.stock == null || p.stock > 0;
 const settings = () => S.store?.settings || GULISTAN_SEED.settings;
 const waNum = () => String(settings().store?.whatsapp || "").replace(/\D/g, "");
+const revsOf = (id) => (S.store?.reviews || []).filter((r) => r.product_id === id);
+function ratingOf(id) { const r = revsOf(id); return r.length ? { avg: r.reduce((a, x) => a + x.rating, 0) / r.length, n: r.length } : null; }
+const starStr = (v) => { const f = Math.round(v); return `<span class="stars">${"★".repeat(f)}<span class="e">${"★".repeat(5 - f)}</span></span>`; };
+const loyalty = () => settings().loyalty || {};
 
 /* ════════════ BOOT ════════════ */
 const splashMin = new Promise((r) => setTimeout(r, sessionStorage.getItem("gl_seen") ? 300 : 1900));
@@ -660,15 +836,15 @@ function route(force) {
   scrollMem[lastRoute] = scrollY;
   const sameView = force === true && h === lastRoute;
   lastRoute = h;
-  closeSheets(); closeSearch(true);
+  closeSheets(); closeSearch(true); hideAdded(); if (typeof closeLB === "function" && $("#lb.on")) closeLB();
   const v = $("#view");
-  const map = { "": home, shop: () => shop(a), p: () => product(a), cart, checkout, success: () => success(a), orders, track: () => track(a, b), account, wishlist, story, faq };
+  const map = { "": home, shop: () => shop(a), p: () => product(a), cart, checkout, success: () => success(a), orders, track: () => track(a, b), review: () => reviewPage(a, b), account, wishlist, story, faq };
   (map[page] || home)();
-  if (!sameView) { v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); window.scrollTo({ top: scrollMem[h] && page === "shop" ? scrollMem[h] : 0, behavior: "instant" }); }
-  const tab = { "": "home", shop: "shop", p: "shop", cart: "cart", checkout: "cart", orders: "orders", track: "orders", success: "orders", account: "account", wishlist: "account", story: "account", faq: "account" }[page] ?? "home";
+  if (!sameView) { v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); scrollToY(scrollMem[h] && page === "shop" ? scrollMem[h] : 0); }
+  const tab = { "": "home", shop: "shop", p: "shop", cart: "cart", checkout: "cart", orders: "orders", track: "orders", review: "orders", success: "orders", account: "account", wishlist: "account", story: "account", faq: "account" }[page] ?? "home";
   setTab(tab);
   $("#tabs").classList.toggle("hide", page === "p" || page === "checkout");
-  document.body.classList.toggle("nowa", ["p", "checkout", "cart", "success", "track"].includes(page));
+  document.body.classList.toggle("nowa", ["p", "checkout", "cart", "success", "track", "review"].includes(page));
   $$("#hnav a").forEach((x) => x.classList.toggle("on", x.dataset.nav === (page === "shop" ? a || "shop" : page)));
   afterRender();
 }
@@ -691,7 +867,7 @@ function card(p, i = 0) {
       ${alt ? `<img class="alt" src="${esc(alt)}" alt="" loading="lazy"/>` : ""}
       ${inStock(p) ? `<button class="qadd" onclick="quickAdd(event,'${p.id}')" aria-label="Add to bag">${ico("plus")}</button>` : `<div class="oos">Sold out</div>`}
     </div>
-    <div class="pc-b"><div class="pc-n">${esc(p.name)}</div><div class="pc-s">${esc([p.size, p.short].filter(Boolean).join(" · "))}</div>
+    <div class="pc-b"><div class="pc-n">${esc(p.name)}</div><div class="pc-s">${esc([p.size, p.short].filter(Boolean).join(" · "))}</div>${(() => { const r = ratingOf(p.id); return r ? `<div class="rate">${starStr(r.avg)} ${r.avg.toFixed(1)} (${r.n})</div>` : ""; })()}
     <div class="price"><b>${rs(p.price)}</b>${o ? `<s>${rs(p.compare_price)}</s><span class="off">${o}% OFF</span>` : ""}</div></div></a>`;
 }
 const skelCards = (n) => Array.from({ length: n }, () => `<div><div class="skel" style="aspect-ratio:4/5"></div><div class="skel" style="height:14px;margin-top:12px;width:80%"></div><div class="skel" style="height:12px;margin-top:8px;width:40%"></div></div>`).join("");
@@ -709,7 +885,10 @@ function home() {
   const counts = {}; prods.forEach((p) => (counts[p.category_id] = (counts[p.category_id] || 0) + 1));
   const cats = (S.store?.categories || []).filter((c) => c.id !== "add-ons");
   const trust = (st.trust || []).map((t) => `<span>${esc(t)}</span>`).join("");
+  const stories = st.stories || [], seen = ls.get("gl_seen_st", []);
+  const recent = S.recent.map(P).filter(Boolean).slice(0, 8);
   render(`
+  ${stories.length ? `<div class="stories" data-lenis-prevent>${stories.map((x, i) => `<button class="sty ${seen.includes(x.title + x.image) ? "seen" : ""}" style="animation-delay:${0.2 + i * 0.06}s" onclick="openStory(${i})"><div class="rg"><i style="background-image:url('${esc(x.image)}')"></i></div><span>${esc(x.title)}</span></button>`).join("")}</div>` : ""}
   <section class="wrap hero">
     <div>
       <div class="eyebrow" style="opacity:0;animation:fade 1s ease .1s forwards">${esc(hero.eyebrow || "")}</div>
@@ -733,8 +912,10 @@ function home() {
     <div class="hscroll">${S.loading ? skelCards(4) : best.map(card).join("")}</div>
   </section>
 
+  <section class="wrap sec"><div class="qband" data-r><span class="orb"></span><span class="rose-bg"></span><div><div class="eyebrow" style="color:#D9B26A">30-second quiz</div><h3 style="margin-top:12px">Not sure where to <em>start?</em></h3><p style="margin-top:10px">Answer 3 quick questions and we'll match you with your perfect scrub ritual.</p></div><button class="btn" onclick="openQuiz()">Find my scrub</button></div></section>
+
   ${deal ? `<section class="wrap sec"><a class="deal" href="#/p/${deal.id}" data-r>
-    <div class="im"><img src="${esc(deal.images[0])}" alt="${esc(deal.name)}" loading="lazy"/></div>
+    <div class="im rv" data-r><img src="${esc(deal.images[0])}" alt="${esc(deal.name)}" loading="lazy"/></div>
     <div class="tx"><span class="num">3</span><div class="eyebrow">Mix & match</div><h3>Pick any <em>three</em>,<br/>save more.</h3>
     <p>Choose your 3 favourite body scrubs for ${rs(deal.price)} <s style="opacity:.6">${rs(deal.compare_price)}</s>. Mini scrubs, hair oils and lip balms also come in bundles.</p>
     <span class="btn">Build your bundle</span></div></a></section>` : ""}
@@ -753,6 +934,8 @@ function home() {
     </div>
   </section>
 
+  ${recent.length ? `<section class="wrap sec"><div class="sec-h" data-r><div><div class="eyebrow">Picked up where you left</div><h2>Recently <em>viewed</em></h2></div></div><div class="hscroll">${recent.map(card).join("")}</div></section>` : ""}
+
   <section class="wrap sec">${storyBlock()}</section>
 
   <section class="igcta" data-r><div class="eyebrow">Follow the garden</div><h3 class="serif">@gulistan_by_aj</h3>
@@ -761,7 +944,7 @@ function home() {
   const c = $("[data-count]"); if (c) countUp(c, +c.dataset.count, "%");
 }
 function storyBlock() {
-  return `<div class="story"><div class="im" data-r><img src="assets/gift-bag-3.webp" alt="Gulistan gift bag" loading="lazy"/></div>
+  return `<div class="story"><div class="im rv" data-r><img src="assets/gift-bag-3.webp" alt="Gulistan gift bag" loading="lazy"/></div>
     <div data-r style="--d:.1s"><div class="eyebrow">Our story</div><h2>Beauty that feels like a garden in <em>bloom</em></h2>
     <p>${esc(settings().store?.about || "")}</p>
     <div class="vals"><div><b>100%</b>Handcrafted</div><div><b>0</b>Animal testing</div><div><b>PK</b>Made in Pakistan</div><div><b>COD</b>Pay on delivery</div></div></div></div>`;
@@ -813,7 +996,9 @@ function product(id) {
   const p = P(id);
   if (S.loading) return render(`<section class="wrap pp"><div class="skel" style="aspect-ratio:4/5;margin:0 -20px"></div><div><div class="skel" style="height:40px;width:80%"></div><div class="skel" style="height:20px;width:40%;margin-top:14px"></div></div></section>`);
   if (!p) return render(`<div class="empty"><div class="r"></div><h3>Product not found</h3><p>It may have been moved or sold out.</p><a class="btn dark" href="#/shop">Back to shop</a></div>`);
-  S.pdQty = 1; S.pick = {};
+  S.pdQty = 1; S.pick = {}; S.pickOrder = [];
+  S.recent = [p.id, ...S.recent.filter((x) => x !== p.id)].slice(0, 12); ls.set("gl_recent", S.recent);
+  const rt = ratingOf(p.id), recentOther = S.recent.filter((x) => x !== p.id).map(P).filter(Boolean).slice(0, 8);
   const o = off(p), fav = S.wish.includes(p.id), imgs = p.images?.length ? p.images : [""];
   const related = (S.store.products || []).filter((x) => x.category_id === p.category_id && x.id !== p.id && x.category_id !== "add-ons").slice(0, 8);
   const more = related.length < 4 ? S.store.products.filter((x) => x.featured && x.id !== p.id && !related.includes(x)).slice(0, 6 - related.length) : [];
@@ -829,6 +1014,7 @@ function product(id) {
       <div class="eyebrow">${esc((S.store.categories.find((c) => c.id === p.category_id) || {}).name || "Gulistan")}</div>
       <h1>${esc(p.name)}</h1>
       <div class="sz">${esc([p.size, p.short].filter(Boolean).join(" · "))}</div>
+      ${rt ? `<a class="rate" href="javascript:void 0" onclick="$('#reviews').scrollIntoView({behavior:'smooth'})" style="font-size:13px;margin-top:8px">${starStr(rt.avg)} ${rt.avg.toFixed(1)} · ${rt.n} review${rt.n > 1 ? "s" : ""}</a>` : ""}
       <div class="price"><b>${rs(p.price)}</b>${o ? `<s>${rs(p.compare_price)}</s> <span class="save">Save ${rs(p.compare_price - p.price)} · ${o}%</span>` : ""}</div>
       ${p.stock != null && p.stock > 0 && p.stock <= 5 ? `<p style="color:var(--rose);font-size:13px;margin-top:10px">Only ${p.stock} left</p>` : ""}
       <p class="pdesc">${esc(p.description)}</p>
@@ -838,6 +1024,7 @@ function product(id) {
         ${p.bundle ? "" : `<div class="qty"><button onclick="pdQ(-1)" aria-label="Less">${ico("minus")}</button><div class="n" id="pdN"><span>1</span></div><button onclick="pdQ(1)" aria-label="More">${ico("plus")}</button></div>`}
         <button class="btn dark" id="addBtn" onclick="addFromPage('${p.id}')" ${inStock(p) ? "" : "disabled"}>${inStock(p) ? `Add to bag · <span id="pdT">${rs(p.price)}</span>` : "Sold out"}</button>
       </div>
+      ${p.bundle ? "" : fbtBlock(p)}
       <div class="acc">
         ${p.how_to?.length ? `<details open><summary>How to use<i></i></summary><div class="in"><ol>${p.how_to.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></div></details>` : ""}
         ${p.ingredients ? `<details><summary>Ingredients<i></i></summary><div class="in">${esc(p.ingredients)}</div></details>` : ""}
@@ -846,8 +1033,11 @@ function product(id) {
       </div>
     </div>
   </section>
+  ${reviewsBlock(p)}
   ${related.length + more.length ? `<section class="wrap sec"><div class="sec-h" data-r><div><div class="eyebrow">You may also love</div><h2>Complete the <em>ritual</em></h2></div></div><div class="hscroll">${[...related, ...more].map(card).join("")}</div></section>` : ""}
+  ${recentOther.length ? `<section class="wrap sec"><div class="sec-h" data-r><div><div class="eyebrow">Your history</div><h2>Recently <em>viewed</em></h2></div></div><div class="hscroll">${recentOther.map(card).join("")}</div></section>` : ""}
   <div style="height:120px"></div>`);
+  $$("#gtrack>div").forEach((d, i) => { d.onclick = () => openLB(p.images, i); if (matchMedia("(hover:hover)").matches) { const im = d.firstElementChild; d.onmousemove = (e) => { const r = d.getBoundingClientRect(); im.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`; im.style.transform = "scale(1.9)"; }; d.onmouseleave = () => (im.style.transform = ""); } });
   const tr = $("#gtrack");
   tr.addEventListener("scroll", () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); $$("#gdots i").forEach((d, j) => d.classList.toggle("on", i === j)); $$(".thumbs button").forEach((d, j) => d.classList.toggle("on", i === j)); }, { passive: true });
   requestAnimationFrame(() => $("#buybar").classList.add("show"));
@@ -857,6 +1047,7 @@ function galTo(i) { const tr = $("#gtrack"); tr.scrollTo({ left: tr.clientWidth 
 function bundlePicker(p) {
   return `<div class="bpick"><div class="bpick-h"><div><b>Choose any ${p.bundle.pick}</b><div class="muted" style="font-size:12px">Mix & match the same or different</div></div>
     <div class="ring"><svg width="46" height="46"><circle class="bg" cx="23" cy="23" r="20"/><circle class="fg" id="ringFg" cx="23" cy="23" r="20" stroke-dasharray="125.6" stroke-dashoffset="125.6"/></svg><span id="ringN">0/${p.bundle.pick}</span></div></div>
+    <div class="bbox" id="bbox">${Array.from({ length: p.bundle.pick }, (_, i) => `<div class="slot">${i + 1}</div>`).join("")}</div>
     ${p.bundle.options.map((oid) => { const o = P(oid) || GULISTAN_SEED.products.find((x) => x.id === oid); if (!o) return "";
       return `<div class="bopt" id="bo-${oid}"><img src="${esc(o.images?.[0] || "")}" alt=""/><div class="nm">${esc(o.name)}<small>${esc(o.size || "")}</small></div>
       <div class="qty sm"><button onclick="pickQ('${p.id}','${oid}',-1)" aria-label="Less">${ico("minus")}</button><div class="n" id="pk-${oid}"><span>0</span></div><button onclick="pickQ('${p.id}','${oid}',1)" aria-label="More">${ico("plus")}</button></div></div>`; }).join("")}</div>`;
@@ -866,6 +1057,8 @@ function pickQ(pid, oid, d) {
   const cur = S.pick[oid] || 0;
   if (d > 0 && tot >= p.bundle.pick) { toast(`You can pick ${p.bundle.pick} only`); $("#ringN").parentNode.classList.remove("bump"); void $("#ringN").offsetWidth; $("#ringN").parentNode.classList.add("bump"); return; }
   const n = Math.max(0, cur + d); if (n) S.pick[oid] = n; else delete S.pick[oid];
+  if (d > 0) S.pickOrder.push(oid); else { const k = S.pickOrder.lastIndexOf(oid); if (k >= 0) S.pickOrder.splice(k, 1); }
+  drawBox(oid, d > 0);
   $("#pk-" + oid).innerHTML = `<span>${n}</span>`; $("#bo-" + oid).classList.toggle("sel", n > 0);
   updatePick(p); haptic();
 }
@@ -882,7 +1075,7 @@ function addFromPage(id) {
   const p = P(id); let sel = [];
   if (p.bundle) sel = Object.entries(S.pick).map(([product_id, qty]) => ({ product_id, qty }));
   addToCart(id, p.bundle ? 1 : S.pdQty, sel, $("#gtrack img"));
-  if (p.bundle) { S.pick = {}; p.bundle.options.forEach((o) => { const el = $("#pk-" + o); if (el) el.innerHTML = "<span>0</span>"; $("#bo-" + o)?.classList.remove("sel"); }); updatePick(p); }
+  if (p.bundle) { S.pick = {}; S.pickOrder = []; drawBox(); p.bundle.options.forEach((o) => { const el = $("#pk-" + o); if (el) el.innerHTML = "<span>0</span>"; $("#bo-" + o)?.classList.remove("sel"); }); updatePick(p); }
 }
 function quickAdd(e, id) {
   e.preventDefault(); e.stopPropagation();
@@ -903,15 +1096,18 @@ function addToCart(id, qty, sel, imgEl) {
   const k = keyOf(id, sel); const ex = S.cart.find((c) => c.key === k);
   if (ex) ex.qty = Math.min(20, ex.qty + qty); else S.cart.push({ key: k, id, qty, selections: sel || [] });
   saveCart(); flyToBag(imgEl); haptic(15);
-  toast(`${p.name} added to bag`);
+  setTimeout(() => showAdded(p), imgEl ? 650 : 0);
 }
 function cartCalc(city) {
   const lines = S.cart.map((c) => ({ ...c, p: P(c.id) })).filter((c) => c.p);
   const subtotal = lines.reduce((a, c) => a + c.p.price * c.qty, 0);
   const gp = P("gift-bag"); const gift = S.gift && lines.length ? (gp ? gp.price : 50) : 0;
   const discount = S.coupon?.valid ? (S.coupon.type === "percent" ? Math.round(subtotal * S.coupon.value / 100) : Math.min(S.coupon.value, subtotal)) : 0;
-  const delivery = lines.length ? DB.deliveryFee(settings(), city, subtotal - discount) : 0;
-  return { lines, subtotal, gift, discount, delivery, total: subtotal - discount + delivery + gift, count: lines.reduce((a, c) => a + c.qty, 0) };
+  const L = loyalty(); let ptsUse = 0, ptsDisc = 0;
+  if (L.enabled && S.usePts && S.pts && S.pts.balance >= (L.min_redeem || 0)) { ptsUse = Math.min(S.pts.balance, Math.floor((subtotal - discount) / (L.point_value || 1))); ptsDisc = Math.min(subtotal - discount, ptsUse * (L.point_value || 1)); }
+  const delivery = lines.length ? DB.deliveryFee(settings(), city, subtotal - discount - ptsDisc) : 0;
+  const earn = L.enabled ? Math.floor(((subtotal - discount - ptsDisc) / 100) * (L.earn_per_100 || 0)) : 0;
+  return { lines, subtotal, gift, discount, ptsUse, ptsDisc, earn, delivery, total: subtotal - discount - ptsDisc + delivery + gift, count: lines.reduce((a, c) => a + c.qty, 0) };
 }
 function updateBadges() {
   const n = S.cart.reduce((a, c) => a + c.qty, 0);
@@ -949,9 +1145,11 @@ function cart() {
 function summary(c, note) {
   return `<div class="sum"><div class="r"><span>Subtotal</span><span>${rs(c.subtotal)}</span></div>
     ${c.discount ? `<div class="r"><span>Discount (${esc(S.coupon.code)})</span><span class="g">− ${rs(c.discount)}</span></div>` : ""}
+    ${c.ptsDisc ? `<div class="r"><span>Rose Points (${c.ptsUse})</span><span class="g">− ${rs(c.ptsDisc)}</span></div>` : ""}
     ${c.gift ? `<div class="r"><span>Gift bag</span><span>${rs(c.gift)}</span></div>` : ""}
     <div class="r"><span>Delivery${note ? "" : " (est.)"}</span><span>${c.delivery ? rs(c.delivery) : '<span class="g">Free</span>'}</span></div>
-    <div class="r t"><span>Total</span><b>${rs(c.total)}</b></div></div>`;
+    <div class="r t"><span>Total</span><b>${rs(c.total)}</b></div>
+    ${c.earn > 0 ? `<div style="font-size:12px;color:var(--gold-d);margin-top:8px">🌹 You'll earn <b>${c.earn}</b> Rose Points with this order</div>` : ""}</div>`;
 }
 function cq(key, d) { const l = S.cart.find((c) => c.key === key); if (!l) return; l.qty += d; if (l.qty <= 0) return rmLine(key); l.qty = Math.min(20, l.qty); saveCart(); revalidateCoupon(); cart(); haptic(); }
 function rmLine(key) {
@@ -982,7 +1180,12 @@ function checkout() {
       <div class="f" id="f-address"><label>Full address</label><textarea id="c-address" autocomplete="street-address" placeholder="House, street, area, landmark">${esc(pr.address || "")}</textarea></div>
       <div class="f"><label>Order note (optional)</label><input id="c-notes" placeholder="Anything we should know?"/></div>
     </div>
-    <div class="blk"><h3><i>2</i>Payment</h3><div class="pay" id="payBox">
+    <div class="blk"><h3><i>2</i>Little extras</h3>
+      <div class="gift ${S.isGift ? "on" : ""}" style="margin-top:0" onclick="S.isGift=!S.isGift;this.classList.toggle('on');$('#gmWrap').classList.toggle('on',S.isGift);if(S.isGift)setTimeout(()=>$('#c-gm').focus(),300)"><div class="tx"><b>This is a gift 🎁</b><small>Add a handwritten-style note to the parcel</small></div><span class="tog"></span></div>
+      <div class="giftmsg ${S.isGift ? "on" : ""}" id="gmWrap"><div class="f" style="margin-top:12px"><label>Gift message</label><textarea id="c-gm" maxlength="300" placeholder="Happy birthday! Glow always 🌹" oninput="S.giftMsg=this.value">${esc(S.giftMsg)}</textarea></div></div>
+      ${loyalty().enabled ? `<div id="ptsWrap" style="margin-top:12px"></div>` : ""}
+    </div>
+    <div class="blk"><h3><i>3</i>Payment</h3><div class="pay" id="payBox">
       ${pay.cod !== false ? payOpt("cod", "Cash on Delivery", "Pay when your parcel arrives", "") : ""}
       ${ep.enabled ? payOpt("easypaisa", "EasyPaisa", "Send payment, then upload the receipt", acct([["Account title", ep.title], ["EasyPaisa number", ep.number]])) : ""}
       ${bk.enabled ? payOpt("bank", "Bank transfer", "Transfer, then upload the receipt", acct([["Bank", bk.bank], ["Account title", bk.title], ["Account no.", bk.account], ["IBAN", bk.iban]])) : ""}
@@ -996,6 +1199,7 @@ function checkout() {
     ${DB.LIVE ? "" : `<p class="demo-note">Demo mode · orders are saved in this browser</p>`}
   </div></div></section><div style="height:40px"></div>`);
   $$("#payBox label").forEach((l) => l.addEventListener("click", () => { S.pay = l.dataset.k; $$("#payBox label").forEach((x) => x.classList.toggle("on", x === l)); }));
+  $("#c-phone").addEventListener("change", () => loadPts(true)); loadPts();
 }
 function payOpt(k, t, s, extra) {
   const up = k !== "cod" ? `<label class="upl" onclick="event.stopPropagation()"><input type="file" accept="image/*" style="display:none" onchange="pickReceipt(this)"/><span id="rcPrev-${k}">${S.receipt ? `<img src="${S.receipt.url}" alt=""/>` : ico("upload")}</span><span>${S.receipt ? "Receipt attached ✓" : "Upload payment receipt (optional)"}</span></label>` : "";
@@ -1008,7 +1212,18 @@ function pickReceipt(inp) {
   $$("[id^=rcPrev-]").forEach((e) => (e.innerHTML = `<img src="${S.receipt.url}" alt=""/>`));
   inp.parentNode.lastElementChild.textContent = "Receipt attached ✓";
 }
-function ckRecalc() { const c = cartCalc($("#c-city").value); $("#ckSum").innerHTML = summary(c, true); }
+function ckRecalc() { const c = cartCalc($("#c-city").value); $("#ckSum").innerHTML = summary(c, true); drawPts(); }
+async function loadPts(fresh) {
+  const ph = ($("#c-phone")?.value || S.profile.phone || "").trim(); if (!loyalty().enabled || ph.replace(/\D/g, "").length < 10) { S.pts = null; drawPts(); return; }
+  try { S.pts = await DB.getPoints(ph); } catch (e) { S.pts = null; }
+  if (fresh) S.usePts = false; if ($("#ckSum")) ckRecalc();
+}
+function drawPts() {
+  const w = $("#ptsWrap"); if (!w) return; const L = loyalty(), b = S.pts?.balance || 0;
+  if (b <= 0) { w.innerHTML = `<div class="ptsbox" style="cursor:default"><span class="rz"></span><div><b>Rose Points</b><small>Earn ${L.earn_per_100}% back as points on every order · 1 point = Rs ${L.point_value}</small></div></div>`; return; }
+  const can = b >= (L.min_redeem || 0);
+  w.innerHTML = `<div class="ptsbox ${S.usePts ? "on" : ""}" onclick="${can ? "S.usePts=!S.usePts;ckRecalc()" : ""}"><span class="rz"></span><div style="flex:1"><b>${b} Rose Points · ${rs(b * (L.point_value || 1))}</b><small>${can ? (S.usePts ? "Applied to this order" : "Tap to use them on this order") : `Collect ${L.min_redeem} points to redeem`}</small></div>${can ? '<span class="tog' + (S.usePts ? " on" : "") + '"></span>' : ""}</div>`;
+}
 async function placeOrder() {
   const v = (id) => $("#c-" + id).value.trim();
   const data = { name: v("name"), phone: v("phone"), city: v("city"), address: v("address"), notes: v("notes") };
@@ -1021,9 +1236,10 @@ async function placeOrder() {
   try {
     let receipt_url = null;
     if (S.receipt && S.pay !== "cod") receipt_url = await DB.uploadReceipt(S.receipt.file);
-    const o = await DB.placeOrder({ customer: data, items: S.cart.map((c) => ({ product_id: c.id, qty: c.qty, selections: c.selections })), gift_bag: S.gift, coupon: S.coupon?.valid ? S.coupon.code : null, payment_method: S.pay, receipt_url });
+    const cc = cartCalc(data.city);
+    const o = await DB.placeOrder({ customer: data, items: S.cart.map((c) => ({ product_id: c.id, qty: c.qty, selections: c.selections })), gift_bag: S.gift, coupon: S.coupon?.valid ? S.coupon.code : null, payment_method: S.pay, receipt_url, gift_message: S.isGift ? S.giftMsg.trim() : "", points: cc.ptsUse || 0 });
     S.lastOrder = o; S.myOrders.unshift({ order_no: o.order_no, phone: data.phone, total: o.total, created_at: o.created_at, status: o.status }); ls.set("gl_my_orders", S.myOrders.slice(0, 50));
-    S.cart = []; S.gift = false; S.coupon = null; S.receipt = null; saveCart();
+    S.cart = []; S.gift = false; S.coupon = null; S.receipt = null; S.isGift = false; S.giftMsg = ""; S.usePts = false; S.pts = null; saveCart();
     location.hash = "#/success/" + o.order_no;
   } catch (e) { toast(e.message || "Could not place order"); btn.disabled = false; btn.textContent = "Place order"; }
 }
@@ -1036,6 +1252,7 @@ function success(no) {
     <h1>Your order is <em style="color:var(--gold)">blooming</em></h1>
     <div class="no">${esc(no)}</div>
     ${o ? `<p class="muted" style="margin-top:16px">Total ${rs(o.total)} · ${o.payment_method === "cod" ? "Cash on Delivery" : o.payment_method === "easypaisa" ? "EasyPaisa" : "Bank transfer"}</p>` : ""}
+    ${o && o.points_earned ? `<div class="ptscard" style="max-width:360px;margin:18px auto 0;text-align:left"><div><small>Rose Points on delivery</small><b>+${o.points_earned}</b></div><span style="font-size:30px">🌹</span></div>` : ""}
     <p style="max-width:380px;margin:16px auto 0;color:var(--ink2);font-weight:300">Send your order on WhatsApp so we can confirm it faster.</p>
     <div style="display:grid;gap:10px;max-width:360px;margin:26px auto 0">
       ${o ? `<a class="btn dark" href="${waOrderLink(o)}" target="_blank" rel="noopener" style="background:#25D366;border-color:#25D366">${ico("wa")} Send on WhatsApp</a>` : ""}
@@ -1047,7 +1264,7 @@ function success(no) {
 function waOrderLink(o) {
   const lines = o.items.map((i) => `• ${i.qty}× ${i.name}${i.size ? " (" + i.size + ")" : ""}${i.selections?.length ? "\n   ↳ " + i.selections.map((s) => s.qty + "× " + s.name).join(", ") : ""} — ${rs(i.line_total)}`).join("\n");
   const pm = { cod: "Cash on Delivery", easypaisa: "EasyPaisa", bank: "Bank transfer" }[o.payment_method] || o.payment_method;
-  const t = `Assalam o Alaikum! 🌹\nI just placed an order on Gulistan.\n\n*Order:* ${o.order_no}\n\n${lines}\n\nSubtotal: ${rs(o.subtotal)}${o.discount ? `\nDiscount: −${rs(o.discount)}` : ""}${o.gift_fee ? `\nGift bag: ${rs(o.gift_fee)}` : ""}\nDelivery: ${o.delivery_fee ? rs(o.delivery_fee) : "Free"}\n*Total: ${rs(o.total)}*\n\n*Name:* ${o.customer_name}\n*Phone:* ${o.phone}\n*City:* ${o.city}\n*Address:* ${o.address}\n*Payment:* ${pm}${o.receipt_url ? "\n*Receipt:* " + (o.receipt_url.startsWith("data:") ? "attached in app" : o.receipt_url) : ""}${o.notes ? "\n*Note:* " + o.notes : ""}`;
+  const t = `Assalam o Alaikum! 🌹\nI just placed an order on Gulistan.\n\n*Order:* ${o.order_no}\n\n${lines}\n\nSubtotal: ${rs(o.subtotal)}${o.discount ? `\nDiscount: −${rs(o.discount)}` : ""}${o.gift_fee ? `\nGift bag: ${rs(o.gift_fee)}` : ""}\nDelivery: ${o.delivery_fee ? rs(o.delivery_fee) : "Free"}\n*Total: ${rs(o.total)}*\n\n*Name:* ${o.customer_name}\n*Phone:* ${o.phone}\n*City:* ${o.city}\n*Address:* ${o.address}\n*Payment:* ${pm}${o.receipt_url ? "\n*Receipt:* " + (o.receipt_url.startsWith("data:") ? "attached in app" : o.receipt_url) : ""}${o.gift_message ? "\n*Gift message:* " + o.gift_message : ""}${o.points_used ? "\n*Rose Points used:* " + o.points_used : ""}${o.notes ? "\n*Note:* " + o.notes : ""}`;
   return "https://wa.me/" + waNum() + "?text=" + encodeURIComponent(t);
 }
 
@@ -1082,6 +1299,8 @@ async function track(no, phone) {
     <div class="tl"><span class="fillv" id="fillv" style="height:0"></span>${steps.map((s, j) => { const on = cancelled ? true : j <= idx; return `<div class="s ${on ? "on" : ""} ${(!cancelled && j === idx) || (cancelled && s === "cancelled") ? "cur" : ""}" style="--d:${j * 0.25}s"><span class="dot">${on ? ico(s === "cancelled" ? "x" : "check") : ""}</span><b>${STATUS_TXT[s]}</b><small>${at(s) ? fmtDate(at(s), true) : { pending: "We received your order", confirmed: "We'll confirm on WhatsApp", shipped: "Your parcel is on its way", delivered: "Enjoy your glow ✨", cancelled: "" }[s]}</small></div>`; }).join("")}</div></div>
   <div class="blk"><h3 style="font-size:20px">Items</h3>${o.items.map((i) => `<div style="display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><img src="${esc(i.image)}" style="width:44px;height:54px;object-fit:cover" alt=""/><div style="flex:1;font-size:14px">${i.qty}× ${esc(i.name)}${i.selections?.length ? `<div class="muted" style="font-size:11px">${i.selections.map((s) => s.qty + "× " + esc(s.name)).join(", ")}</div>` : ""}</div><span>${rs(i.line_total)}</span></div>`).join("")}
     <div class="sum" style="border:0;padding:12px 0 0;margin:0"><div class="r"><span>Delivery</span><span>${o.delivery_fee ? rs(o.delivery_fee) : "Free"}</span></div>${o.discount ? `<div class="r"><span>Discount</span><span class="g">−${rs(o.discount)}</span></div>` : ""}${o.gift_fee ? `<div class="r"><span>Gift bag</span><span>${rs(o.gift_fee)}</span></div>` : ""}<div class="r t"><span>Total</span><b>${rs(o.total)}</b></div></div></div>
+  ${o.tracking_no ? `<div class="blk"><h3 style="font-size:20px">Courier</h3><div class="trk"><span><small class="muted">${esc(o.courier || "Courier")}</small><br/><b style="letter-spacing:.08em">${esc(o.tracking_no)}</b></span><button class="copyb" onclick="navigator.clipboard?.writeText('${esc(o.tracking_no)}');toast('Tracking number copied')">Copy</button></div></div>` : ""}
+  ${o.status === "delivered" ? `<a class="btn dark block" style="margin-bottom:10px" href="#/review/${esc(o.order_no)}/${esc(phone)}">★ Rate your products</a>` : ""}
   <a class="btn line block" href="https://wa.me/${waNum()}?text=${encodeURIComponent("Assalam o Alaikum! Asking about my order " + o.order_no)}" target="_blank" rel="noopener">${ico("wa")} Ask on WhatsApp</a></section>`);
   $$(".btn svg use[href='#i-wa']").forEach((u) => (u.parentNode.style.fill = "currentColor", u.parentNode.style.stroke = "none"));
   const done = $$(".tl .s.on"); const last = done[done.length - 1];
@@ -1097,6 +1316,7 @@ function account() {
   const it = (href, ic, lab, extra = "") => `<a href="${href}" ${href.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}><span class="ic">${ico(ic)}</span><span class="lab">${lab}</span>${extra}${ico("chev", "i chev")}</a>`;
   render(`<section class="wrap"><div class="ph"><div class="eyebrow">Profile</div><h1>Hello${pr.name ? ", <em>" + esc(pr.name.split(" ")[0]) + "</em>" : " <em>beautiful</em>"}</h1></div>
   <div class="prof"><div class="av">${esc((pr.name || "G")[0].toUpperCase())}</div><div><b>${esc(pr.name || "Guest")}</b><small>${esc(pr.phone || "Your details are saved after your first order")}</small></div></div>
+  ${loyalty().enabled ? `<div class="ptscard" id="acctPts"><div><small>Rose Points</small><b>—</b><small>Earn ${loyalty().earn_per_100}% back on every order</small></div><span style="font-size:34px">🌹</span></div>` : ""}
   <div class="menu">${it("#/orders", "box", "My orders", `<span class="muted" style="font-size:13px">${S.myOrders.length}</span>`)}${it("#/wishlist", "heart", "Wishlist", `<span class="muted" style="font-size:13px">${S.wish.length}</span>`)}${it("#/track", "truck", "Track an order")}${pr.name ? `<button onclick="editProfile()"><span class="ic">${ico("pin")}</span><span class="lab">Saved address</span>${ico("chev", "i chev")}</button>` : ""}</div>
   <div class="menu">${it("#/story", "leaf", "Our story")}${it("#/faq", "q", "FAQs")}${it("https://wa.me/" + waNum(), "wa", "WhatsApp us")}${it("tel:" + (st.phone || ""), "phone", "Call us")}</div>
   <div class="menu">${it(st.instagram || "#", "ig", "Instagram")}${it(st.facebook || "#", "fb", "Facebook")}${it(st.tiktok || "#", "tt", "TikTok")}</div>
@@ -1104,6 +1324,7 @@ function account() {
   <button onclick="installApp()"><span class="ic">${ico("dl")}</span><span class="lab">Install app</span>${ico("chev", "i chev")}</button></div>
   <p class="demo-note" style="margin-top:18px">Gulistan by AJ · ${DB.LIVE ? "v1.0" : "Demo mode"} · <a href="admin.html" style="text-decoration:underline">Admin</a></p></section>`);
   $$(".menu svg use[href='#i-wa']").forEach((u) => (u.parentNode.style.fill = "currentColor", u.parentNode.style.stroke = "none"));
+  if (loyalty().enabled && pr.phone) DB.getPoints(pr.phone).then((r) => { const el = $("#acctPts"); if (el && r) el.innerHTML = `<div><small>Rose Points</small><b>${r.balance}</b><small>= ${rs(r.balance * (loyalty().point_value || 1))}${r.pending ? ` · +${r.pending} on the way` : ""}</small></div><span style="font-size:34px">🌹</span>`; }).catch(() => {});
 }
 function editProfile() {
   const pr = S.profile;
@@ -1233,6 +1454,202 @@ addEventListener("scroll", () => {
   });
 })();
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSheets(); closeSearch(); } });
+
+/* ════════════ PREMIUM: SCROLL / CURSOR / MAGNET ════════════ */
+let lenis = null;
+const fine = matchMedia("(hover:hover) and (pointer:fine)").matches, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function scrollToY(y) { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo({ top: y, behavior: "instant" }); }
+if (fine && !calm && window.Lenis) {
+  try { lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 1 }); const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); } catch (e) { lenis = null; }
+}
+addEventListener("scroll", () => { const h = document.documentElement.scrollHeight - innerHeight; $("#prog").style.transform = `scaleX(${h > 0 ? Math.min(1, scrollY / h) : 0})`; }, { passive: true });
+if (fine && !calm) {
+  document.body.classList.add("cursor-on");
+  const dot = $("#curDot"), ring = $("#curRing"); let mx = -100, my = -100, rx = -100, ry = -100, mag = null;
+  addEventListener("mousemove", (e) => {
+    mx = e.clientX; my = e.clientY; dot.style.transform = `translate(${mx}px,${my}px)`;
+    const m = e.target.closest(".btn,.ib,.qadd,.chip");
+    if (mag && mag !== m) { mag.style.transform = ""; mag = null; }
+    if (m && !m.closest(".tabs")) { const r = m.getBoundingClientRect(); m.style.transform = `translate(${(mx - r.left - r.width / 2) * 0.18}px,${(my - r.top - r.height / 2) * 0.28}px)`; mag = m; }
+  }, { passive: true });
+  addEventListener("mouseover", (e) => { const t = e.target; ring.classList.toggle("view", !!t.closest(".pc,.cat,.deal") && !t.closest("button")); ring.classList.toggle("hov", !ring.classList.contains("view") && !!t.closest("a,button,label,input,select,textarea,summary")); });
+  document.addEventListener("mouseleave", () => { mx = my = -100; });
+  (function loop() { rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16; ring.style.transform = `translate(${rx}px,${ry}px)`; requestAnimationFrame(loop); })();
+}
+
+/* ════════════ ADDED-TO-BAG DRAWER ════════════ */
+let addT;
+function showAdded(p) {
+  const c = cartCalc(S.profile.city), fo = settings().delivery?.free_over || 0, left = Math.max(0, fo - (c.subtotal - c.discount));
+  const el = $("#added");
+  el.innerHTML = `<button class="x" onclick="hideAdded()" aria-label="Close">${ico("x")}</button>
+    <div class="tp"><img src="${esc(p.images?.[0] || "")}" alt=""/><div><span class="ok">${ico("check")} Added to bag</span><b>${esc(p.name)}</b><small class="muted">${c.count} item${c.count > 1 ? "s" : ""} · ${rs(c.subtotal)}</small></div></div>
+    ${fo ? `<div class="fbar"><i id="adBar" style="width:0"></i></div><div class="fm">${left > 0 ? `Add <b style="color:var(--gold-d)">${rs(left)}</b> more for free delivery` : "🎉 Free delivery unlocked"}</div>` : ""}
+    <div class="bt"><a class="btn line" href="#/cart" onclick="hideAdded()">View bag</a><a class="btn dark" href="#/checkout" onclick="hideAdded()">Checkout</a></div>`;
+  el.classList.add("on");
+  if (fo) setTimeout(() => { const b = $("#adBar"); if (b) b.style.width = Math.min(100, ((c.subtotal - c.discount) / fo) * 100) + "%"; }, 80);
+  clearTimeout(addT); addT = setTimeout(hideAdded, 5200);
+  el.onmouseenter = el.ontouchstart = () => clearTimeout(addT);
+}
+function hideAdded() { $("#added")?.classList.remove("on"); }
+
+/* ════════════ FREQUENTLY BOUGHT TOGETHER ════════════ */
+S.fbtOff = new Set();
+function fbtFor(p) {
+  const c = p.category_id; let ids;
+  if (c === "body-scrubs" || c === "mini-scrubs") ids = ["rose-water", "balm-cupcake"];
+  else if (c === "hair-care") ids = [p.id === "herbal-oil" ? "hair-oil" : "herbal-oil", "rose-water"];
+  else if (c === "lip-care") ids = [p.id === "balm-cupcake" ? "balm-guava" : "balm-cupcake", "rose-water"];
+  else if (c === "skin-care") ids = ["kojic-400", "balm-cupcake"];
+  else ids = ["rose-water", "balm-cupcake"];
+  return ids.map(P).filter((x) => x && x.id !== p.id && !x.bundle && inStock(x)).slice(0, 2);
+}
+function fbtBlock(p) {
+  const extra = fbtFor(p); if (!extra.length || !inStock(p)) return "";
+  const all = [p, ...extra], on = all.filter((x) => x === p || !S.fbtOff.has(x.id)), tot = on.reduce((a, x) => a + x.price, 0);
+  return `<div class="fbt" id="fbt"><h4>Frequently bought together</h4>
+    <div class="its">${all.map((x, i) => `${i ? '<span class="plus">+</span>' : ""}<div class="it ${x !== p && S.fbtOff.has(x.id) ? "off" : ""}" ${x !== p ? `onclick="S.fbtOff.has('${x.id}')?S.fbtOff.delete('${x.id}'):S.fbtOff.add('${x.id}');$('#fbt').outerHTML=fbtBlock(P('${p.id}'))" style="cursor:pointer"` : ""}><img src="${esc(x.images?.[0] || "")}" alt=""/>${x !== p ? `<span class="ck">${ico("check")}</span>` : ""}</div>`).join("")}</div>
+    <div class="ls">${all.map((x) => `<div class="${x !== p && S.fbtOff.has(x.id) ? "off" : ""}"><span>${x === p ? "This item: " : ""}${esc(x.name)}</span><span>${rs(x.price)}</span></div>`).join("")}</div>
+    <button class="btn line block" style="margin-top:12px;height:46px" onclick="addFbt('${p.id}')">Add ${on.length} to bag · ${rs(tot)}</button></div>`;
+}
+function addFbt(pid) {
+  const p = P(pid), all = [p, ...fbtFor(p)].filter((x) => x === p || !S.fbtOff.has(x.id));
+  all.forEach((x) => { const k = keyOf(x.id, []); const ex = S.cart.find((c) => c.key === k); if (ex) ex.qty = Math.min(20, ex.qty + 1); else S.cart.push({ key: k, id: x.id, qty: 1, selections: [] }); });
+  saveCart(); flyToBag($("#fbt img")); haptic(15); setTimeout(() => showAdded(p), 650);
+}
+
+/* ════════════ BUNDLE BOX ════════════ */
+function drawBox(oid, adding) {
+  const box = $("#bbox"); if (!box) return;
+  const slots = [...box.children];
+  slots.forEach((s, i) => {
+    const id = S.pickOrder[i], pr = id && (P(id) || GULISTAN_SEED.products.find((x) => x.id === id));
+    const want = pr ? pr.images?.[0] : null;
+    if (want && s.dataset.src !== want) { s.innerHTML = `<img src="${esc(want)}" alt=""/>`; s.dataset.src = want; s.classList.remove("f"); void s.offsetWidth; s.classList.add("f"); }
+    else if (!want) { s.innerHTML = i + 1; s.dataset.src = ""; s.classList.remove("f"); }
+  });
+  if (adding && oid && !calm) {
+    const from = $("#bo-" + oid + " img"), to = slots[S.pickOrder.length - 1]; if (!from || !to) return;
+    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), f = document.createElement("img");
+    f.src = from.src; f.className = "fly"; Object.assign(f.style, { left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px" }); document.body.appendChild(f);
+    f.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${(b.left - a.left) / 2}px,${(b.top - a.top) / 2 - 60}px) scale(1.1)`, opacity: 1, offset: 0.5 }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width})`, opacity: 0.2 }], { duration: 600, easing: "cubic-bezier(.5,0,.2,1)" }).onfinish = () => f.remove();
+  }
+}
+
+/* ════════════ REVIEWS ════════════ */
+function reviewsBlock(p) {
+  const rv = revsOf(p.id), r = ratingOf(p.id);
+  const cnt = [5, 4, 3, 2, 1].map((n) => rv.filter((x) => x.rating === n).length);
+  return `<section class="wrap sec" id="reviews"><div class="sec-h" data-r><div><div class="eyebrow">Verified buyers</div><h2>What they <em>say</em></h2></div></div>
+  ${r ? `<div class="rsum" data-r><div style="text-align:center"><div class="big">${r.avg.toFixed(1)}</div>${starStr(r.avg)}<div class="muted" style="font-size:12px;margin-top:4px">${r.n} review${r.n > 1 ? "s" : ""}</div></div>
+    <div>${[5, 4, 3, 2, 1].map((n, i) => `<div class="rbar"><span>${n}★</span><i><b style="width:${(cnt[i] / r.n) * 100}%"></b></i><span>${cnt[i]}</span></div>`).join("")}</div></div>
+    <div id="rvList">${rv.slice(0, 5).map(rvCard).join("")}</div>${rv.length > 5 ? `<button class="link" style="margin-top:16px" onclick="$('#rvList').innerHTML=revsOf('${p.id}').map(rvCard).join('');this.remove()">Show all ${rv.length} reviews</button>` : ""}`
+  : `<div class="rsum" style="grid-template-columns:1fr" data-r><div><b class="serif" style="font-size:22px;font-weight:500">No reviews yet</b><p class="muted" style="font-size:14px;margin-top:4px">Reviews on Gulistan come only from verified buyers after delivery — so every one is real.</p></div></div>`}</section>`;
+}
+const rvCard = (x) => `<div class="rv-card"><div class="who"><span><b style="font-weight:500">${esc(x.name || "Customer")}</b>${x.city ? ` <span class="muted">· ${esc(x.city)}</span>` : ""}</span><span class="muted">${fmtDate(x.created_at)}</span></div>
+  <div style="display:flex;align-items:center;gap:10px;margin-top:4px">${starStr(x.rating)}${x.verified ? `<span class="vb">✓ Verified purchase</span>` : ""}</div>${x.body ? `<p>${esc(x.body)}</p>` : ""}</div>`;
+async function reviewPage(no, phone) {
+  no = decodeURIComponent(no || ""); phone = decodeURIComponent(phone || "");
+  render(`<section class="wrap"><div class="ph"><div class="eyebrow">Your review</div><h1>Rate your <em>glow</em></h1></div><div class="skel" style="height:220px"></div></section>`);
+  let o = null; try { o = await DB.trackOrder(no, phone); } catch (e) {}
+  if (lastRoute.split("/")[0] !== "review") return;
+  if (!o) return render(`<section class="wrap"><div class="empty"><div class="r"></div><h3>Order not found</h3><p>Please open the link from your WhatsApp message again.</p></div></section>`);
+  if (o.status !== "delivered") return render(`<section class="wrap"><div class="empty"><div class="r"></div><h3>Almost there</h3><p>You can review once your order is delivered.</p><a class="btn dark" href="#/track/${esc(no)}/${esc(phone)}">Track order</a></div></section>`);
+  const done = ls.get("gl_reviewed", []), items = [...new Map(o.items.map((i) => [i.product_id, i])).values()];
+  render(`<section class="wrap"><div class="ph"><div class="eyebrow">${esc(o.order_no)}</div><h1>Rate your <em>glow</em></h1><p class="muted" style="margin-top:8px">Your honest review helps other customers choose.</p></div>
+  ${items.map((i) => { const k = o.order_no + i.product_id, ok = done.includes(k); return `<div class="blk" id="rb-${i.product_id}"><div style="display:flex;gap:12px;align-items:center"><img src="${esc(i.image)}" style="width:54px;height:68px;object-fit:cover" alt=""/><b class="serif" style="font-size:20px;font-weight:500;line-height:1.15">${esc(i.name)}</b></div>
+    ${ok ? `<p style="margin-top:12px;color:var(--ok)">✓ Thank you! Your review will appear after a quick check.</p>` : `<div class="sin" data-v="0">${[1, 2, 3, 4, 5].map((n) => `<button onclick="setStar(this,${n})" aria-label="${n} stars">★</button>`).join("")}</div>
+    <div class="f"><textarea placeholder="What did you love? How did your skin feel?" maxlength="1000"></textarea></div>
+    <button class="btn dark block" onclick="submitRv(this,'${esc(o.order_no)}','${esc(phone)}','${i.product_id}')">Submit review</button>`}</div>`; }).join("")}</section>`);
+}
+function setStar(b, n) { const w = b.parentNode; w.dataset.v = n; [...w.children].forEach((x, i) => x.classList.toggle("on", i < n)); haptic(); }
+async function submitRv(btn, no, phone, pid) {
+  const box = $("#rb-" + pid), rating = +box.querySelector(".sin").dataset.v, body = box.querySelector("textarea").value.trim();
+  if (!rating) return toast("Please choose your stars");
+  btn.disabled = true;
+  try { await DB.submitReview({ order_no: no, phone, product_id: pid, rating, body, name: (S.profile.name || "").split(" ")[0] }); const d = ls.get("gl_reviewed", []); d.push(no + pid); ls.set("gl_reviewed", d); toast("Thank you for your review 🌹"); petals(12); reviewPage(no, phone); }
+  catch (e) { toast(e.message); btn.disabled = false; }
+}
+
+/* ════════════ STORIES ════════════ */
+let stI = 0, stDown = 0, stY = null;
+function openStory(i) { stI = i; $("#story").classList.add("on"); lenis?.stop(); document.body.style.overflow = "hidden"; drawStory(); }
+function closeStory() {
+  $("#story").classList.remove("on"); lenis?.start(); document.body.style.overflow = "";
+  const seen = ls.get("gl_seen_st", []); $$(".sty").forEach((b, i) => { const x = settings().stories[i]; if (x && seen.includes(x.title + x.image)) b.classList.add("seen"); });
+}
+function drawStory() {
+  const L = settings().stories || [], x = L[stI]; if (!x) return closeStory();
+  const seen = ls.get("gl_seen_st", []); if (!seen.includes(x.title + x.image)) { seen.push(x.title + x.image); ls.set("gl_seen_st", seen.slice(-40)); }
+  const f = $("#storyFrame"); $("#story").classList.remove("paused");
+  f.innerHTML = `<div class="im" style="background-image:url('${esc(x.image)}')"></div><div class="sh"></div>
+    <div class="bars">${L.map((_, i) => `<i class="${i < stI ? "done" : i === stI ? "cur" : ""}"><b></b></i>`).join("")}</div>
+    <div class="hd"><span class="av"></span><b style="font-weight:500">gulistan_by_aj</b><span style="opacity:.6">${esc(x.title)}</span><button onclick="closeStory()" aria-label="Close">${ico("x")}</button></div>
+    <div class="tap l" onclick="stTap(-1)"></div><div class="tap r" onclick="stTap(1)"></div>
+    <div class="tx"><h3>${esc(x.title)}</h3><p>${esc(x.text || "")}</p>${x.link ? `<button class="btn" onclick="closeStory();location.hash='${esc(x.link)}'">${esc(x.cta || "Shop now")}</button>` : ""}</div>`;
+  const bar = f.querySelector(".bars i.cur b"); bar.addEventListener("animationend", () => stTap(1, true));
+  f.onpointerdown = (e) => { stDown = Date.now(); stY = e.clientY; $("#story").classList.add("paused"); };
+  f.onpointerup = (e) => { $("#story").classList.remove("paused"); if (stY != null && e.clientY - stY > 90) closeStory(); stY = null; };
+}
+function stTap(d, auto) { if (!auto && Date.now() - stDown > 280) return; stI += d; if (stI < 0) stI = 0; if (stI >= (settings().stories || []).length) return closeStory(); drawStory(); haptic(); }
+
+/* ════════════ QUIZ ════════════ */
+const QUIZ = [
+  { q: "What does your skin need most?", o: [["✨", "Glow & brightening", "Dull skin, uneven tone", "glow"], ["🤍", "Smooth & soft", "Rough or dry patches", "smooth"], ["🌿", "Calm & fresh", "A soothing self-care moment", "calm"], ["🍬", "A sweet treat", "Fun scents that make me smile", "sweet"]] },
+  { q: "Which scent feels like you?", o: [["☕", "Coffee & cookies", "Warm and cosy", "coffee"], ["🍭", "Candy shop", "Cotton candy, bubble gum", "candy"], ["🍵", "Fresh & green", "Clean matcha", "fresh"], ["🌸", "Floral", "Lavender and rose", "floral"], ["🌾", "Warm & earthy", "Turmeric, natural", "earthy"]] },
+  { q: "How do you like to shop?", o: [["🫙", "Full size", "Big 400g jars", "full"], ["🧴", "Try a mini", "Small jars to explore", "mini"], ["🎁", "Bundle & save", "Pick any 3 for less", "bundle"]] }
+];
+const QTAGS = { "kojic-400": "glow earthy full", "turmeric-400": "glow earthy full", "cappuccino-400": "smooth coffee full", "bubble-gum-400": "sweet candy full", "cotton-candy-400": "sweet candy full", "cappuccino-150": "smooth coffee mini", "cotton-candy-200": "sweet candy mini", "bubble-gum-200": "sweet candy mini", "rice-200": "glow fresh mini", "matcha-200": "smooth fresh mini", "turmeric-200": "glow earthy mini", "lavender-200": "calm floral mini", "rose-water": "calm floral glow mini", "scrub-bundle-400": "bundle full glow smooth sweet", "mini-scrub-deal": "bundle mini sweet fresh calm" };
+let QA = [];
+function openQuiz() { QA = []; $("#quiz").classList.add("on"); lenis?.stop(); document.body.style.overflow = "hidden"; drawQuiz(0); }
+function closeQuiz() { $("#quiz").classList.remove("on"); lenis?.start(); document.body.style.overflow = ""; }
+function quizHead(step) { return `<div class="qh">${step > 0 && step < 3 ? `<button class="ib" onclick="drawQuiz(${step - 1})" aria-label="Back">${ico("back")}</button>` : `<span style="width:42px"></span>`}<span class="eyebrow" style="gap:0">${step < 3 ? `Step ${step + 1} of 3` : "Your ritual"}</span><button class="ib" onclick="closeQuiz()" aria-label="Close">${ico("x")}</button></div><div class="qp"><i style="width:${Math.min(3, step + 1) * 33.4}%"></i></div>`; }
+function drawQuiz(step) {
+  if (step >= 3) return quizResult();
+  const Q = QUIZ[step];
+  $("#quiz").innerHTML = quizHead(step) + `<div class="qb"><div class="eyebrow">Find your scrub</div><h2>${Q.q}</h2><div class="qopts">${Q.o.map(([e, t, s, k], i) => `<button class="qo ${QA[step] === k ? "on" : ""}" style="animation-delay:${0.08 + i * 0.06}s" onclick="QA[${step}]='${k}';this.classList.add('on');haptic();setTimeout(()=>drawQuiz(${step + 1}),260)"><span class="em">${e}</span><span><b>${t}</b><small>${s}</small></span></button>`).join("")}</div></div>`;
+}
+function quizResult() {
+  const w = [2, 2, 1];
+  const sc = Object.entries(QTAGS).map(([id, t]) => { const tags = t.split(" "); return { p: P(id), s: QA.reduce((a, k, i) => a + (tags.includes(k) ? w[i] : 0), 0) }; }).filter((x) => x.p && inStock(x.p) && x.s > 0).sort((a, b) => b.s - a.s || b.p.featured - a.p.featured).slice(0, 3);
+  $("#quiz").innerHTML = quizHead(3) + `<div class="qb"><div class="eyebrow">Matched for you</div><h2>Your perfect <em style="color:var(--gold)">ritual</em></h2>
+    <div class="qres">${sc.map((x, i) => `<div class="qr" style="animation-delay:${0.1 + i * 0.12}s"><img src="${esc(x.p.images?.[0] || "")}" alt=""/><div style="flex:1"><div class="m">${Math.min(98, 70 + x.s * 6) - i * 4}% match</div><div class="n">${esc(x.p.name)}</div><div class="price" style="margin-top:4px"><b>${rs(x.p.price)}</b>${off(x.p) ? `<s>${rs(x.p.compare_price)}</s>` : ""}</div></div>
+      <button class="qadd" style="position:static" onclick="${x.p.bundle ? `closeQuiz();location.hash='#/p/${x.p.id}'` : `addToCart('${x.p.id}',1,[],this.closest('.qr').querySelector('img'))`}" aria-label="Add">${ico("plus")}</button></div>`).join("") || `<p class="muted">Explore the full collection to find your favourite.</p>`}</div>
+    <div style="display:grid;gap:10px;margin-top:22px"><button class="btn dark" onclick="closeQuiz();location.hash='#/shop'">See all products</button><button class="link" style="margin:6px auto 0" onclick="drawQuiz(0);QA=[]">Retake quiz</button></div></div>`;
+  petals(10);
+}
+
+/* ════════════ LIGHTBOX ════════════ */
+let Z = { s: 1, x: 0, y: 0 }, ptrs = new Map(), pinch0 = null;
+function openLB(imgs, i) {
+  if (!imgs?.length) return;
+  $("#lbTr").innerHTML = imgs.map((src) => `<div class="sl"><img src="${esc(src)}" alt="" draggable="false"/></div>`).join("");
+  $("#lb").classList.add("on"); lenis?.stop(); document.body.style.overflow = "hidden";
+  const tr = $("#lbTr"); requestAnimationFrame(() => { tr.scrollLeft = tr.clientWidth * i; lbCount(); });
+  tr.onscroll = () => { lbCount(); }; Z = { s: 1, x: 0, y: 0 };
+  $$("#lbTr img").forEach((im) => {
+    im.ondblclick = (e) => zoomAt(im, e.clientX, e.clientY);
+    let lastTap = 0; im.addEventListener("touchend", (e) => { if (e.touches.length) return; const t = Date.now(); if (t - lastTap < 300) { const c = e.changedTouches[0]; zoomAt(im, c.clientX, c.clientY); } lastTap = t; });
+    im.onpointerdown = (e) => { ptrs.set(e.pointerId, e); im.setPointerCapture(e.pointerId); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), s: Z.s }; } };
+    im.onpointermove = (e) => {
+      const prev = ptrs.get(e.pointerId); if (!prev) return; ptrs.set(e.pointerId, e);
+      if (ptrs.size === 2 && pinch0) { const [a, b] = [...ptrs.values()]; Z.s = Math.max(1, Math.min(4, pinch0.s * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch0.d)); }
+      else if (Z.s > 1) { Z.x += e.clientX - prev.clientX; Z.y += e.clientY - prev.clientY; }
+      applyZ(im);
+    };
+    im.onpointerup = im.onpointercancel = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = null; if (Z.s <= 1.02) { Z = { s: 1, x: 0, y: 0 }; applyZ(im); } };
+  });
+}
+function zoomAt(im, cx, cy) { if (Z.s > 1) Z = { s: 1, x: 0, y: 0 }; else { const r = im.getBoundingClientRect(); Z = { s: 2.5, x: (r.left + r.width / 2 - cx) * 1.5, y: (r.top + r.height / 2 - cy) * 1.5 }; } im.style.transition = "transform .35s var(--ease)"; applyZ(im); setTimeout(() => (im.style.transition = "none"), 360); }
+function applyZ(im) { im.style.transform = `translate(${Z.x}px,${Z.y}px) scale(${Z.s})`; $("#lbTr").style.overflowX = Z.s > 1 ? "hidden" : "auto"; }
+function lbCount() { const tr = $("#lbTr"), n = tr.children.length, i = Math.round(tr.scrollLeft / tr.clientWidth) + 1; $("#lbCt").textContent = n > 1 ? `${i} / ${n}` : ""; }
+function closeLB() { $("#lb").classList.remove("on"); lenis?.start(); document.body.style.overflow = ""; ptrs.clear(); }
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { closeStory(); closeQuiz(); closeLB(); hideAdded(); }
+  if ($("#lb.on") && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { const tr = $("#lbTr"); tr.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * tr.clientWidth, behavior: "smooth" }); }
+  if ($("#story.on") && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { stDown = Date.now(); stTap(e.key === "ArrowRight" ? 1 : -1); }
+});
+
 boot();
 </script>
 </body>

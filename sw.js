@@ -1,6 +1,6 @@
 /* Gulistan — offline cache (static files only; data always fresh) */
-const C = "gulistan-v1";
-const CORE = ["./", "index.html", "config.js", "assets/seed.js", "assets/db.js", "assets/rose.png", "assets/logo-full-light.png", "manifest.webmanifest"];
+const C = "gulistan-v2";
+const CORE = ["./", "index.html", "config.js", "assets/seed.js", "assets/db.js", "assets/lenis.min.js", "assets/rose.png", "assets/logo-full-light.png", "manifest.webmanifest"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {

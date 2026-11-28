@@ -26,6 +26,14 @@ window.GULISTAN_SEED = {
       easypaisa: { enabled: true, title: "Gulistan by AJ", number: "" },
       bank: { enabled: false, bank: "", title: "", account: "", iban: "" }
     },
+    loyalty: { enabled: true, earn_per_100: 5, point_value: 1, min_redeem: 100 },
+    stories: [
+      { title: "New in", image: "assets/bubble-gum-400.webp", text: "Bubble Gum & Cotton Candy — now in big 400g jars.", cta: "Shop new", link: "#/shop/body-scrubs" },
+      { title: "Pick any 3", image: "assets/scrub-bundle-400.webp", text: "Choose any 3 body scrubs and save on the set.", cta: "Build a bundle", link: "#/p/scrub-bundle-400" },
+      { title: "Lip balms", image: "assets/balm-cupcake.webp", text: "Fruity balms from Rs 199. All 6 flavours for less.", cta: "Shop balms", link: "#/shop/lip-care" },
+      { title: "Hair ritual", image: "assets/hair-combo.webp", text: "Herbal Oil + Hair Oil, the perfect pair for your hair.", cta: "See the combo", link: "#/p/hair-combo" },
+      { title: "How to", image: "assets/kojic-400-info.webp", text: "Massage on damp skin, leave 1–2 minutes, rinse. Glow.", cta: "Shop scrubs", link: "#/shop/body-scrubs" }
+    ],
     admin: { demo_password: "admin123" }
   },
 

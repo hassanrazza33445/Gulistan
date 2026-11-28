@@ -102,6 +102,28 @@ create table if not exists public.orders (
 create index if not exists orders_created_idx on public.orders(created_at desc);
 create index if not exists orders_phone_idx on public.orders(phone);
 
+alter table public.orders add column if not exists gift_message text default '';
+alter table public.orders add column if not exists courier text default '';
+alter table public.orders add column if not exists tracking_no text default '';
+alter table public.orders add column if not exists points_used int default 0;
+alter table public.orders add column if not exists points_discount numeric(10,0) default 0;
+alter table public.orders add column if not exists points_earned int default 0;
+
+-- ── REVIEWS (verified buyers only) ────────────────────────────────
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  product_id text references public.products(id) on update cascade on delete cascade,
+  order_no text,
+  name text default '',
+  city text default '',
+  rating int not null check (rating between 1 and 5),
+  body text default '',
+  verified boolean default true,
+  approved boolean default false,
+  created_at timestamptz default now(),
+  unique (order_no, product_id)
+);
+
 create or replace function public.orders_touch() returns trigger language plpgsql as $$
 begin
   new.updated_at := now();
@@ -123,6 +145,7 @@ alter table public.categories enable row level security;
 alter table public.products   enable row level security;
 alter table public.coupons    enable row level security;
 alter table public.orders     enable row level security;
+alter table public.reviews    enable row level security;
 
 drop policy if exists admins_admin on public.admins;
 create policy admins_admin on public.admins for select using (public.is_admin());
@@ -145,6 +168,11 @@ create policy products_admin on public.products for all using (public.is_admin()
 drop policy if exists coupons_admin on public.coupons;
 create policy coupons_admin on public.coupons for all using (public.is_admin()) with check (public.is_admin());
 
+drop policy if exists reviews_read on public.reviews;
+create policy reviews_read on public.reviews for select using (approved or public.is_admin());
+drop policy if exists reviews_admin on public.reviews;
+create policy reviews_admin on public.reviews for all using (public.is_admin()) with check (public.is_admin());
+
 drop policy if exists orders_admin on public.orders;
 create policy orders_admin on public.orders for all using (public.is_admin()) with check (public.is_admin());
 
@@ -165,6 +193,22 @@ begin
                             'message', case when c.type='percent' then c.value::text || '% off applied' else 'Rs ' || c.value::text || ' off applied' end);
 end $$;
 
+-- ── ROSE POINTS ───────────────────────────────────────────────────
+create or replace function public.phone_key(p text) returns text language sql immutable as $$
+  select right(regexp_replace(coalesce(p, ''), '\D', '', 'g'), 10);
+$$;
+create or replace function public.points_balance(p_phone text) returns int
+language sql stable security definer set search_path = public as $$
+  select coalesce(sum(case when status = 'delivered' then points_earned else 0 end), 0)::int
+       - coalesce(sum(case when status <> 'cancelled' then points_used else 0 end), 0)::int
+  from public.orders where public.phone_key(phone) = public.phone_key(p_phone) and public.phone_key(p_phone) <> '';
+$$;
+create or replace function public.get_points(p_phone text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('balance', public.points_balance(p_phone),
+    'pending', coalesce((select sum(points_earned) from public.orders where public.phone_key(phone) = public.phone_key(p_phone) and status in ('pending','confirmed','shipped')), 0));
+$$;
+
 -- ── RPC: place order (prices re-calculated on the server) ─────────
 create or replace function public.place_order(p jsonb)
 returns jsonb language plpgsql security definer set search_path = public as $$
@@ -176,6 +220,7 @@ declare
   gift boolean := coalesce((p->>'gift_bag')::boolean, false); gift_fee numeric := 0;
   coupon jsonb; discount numeric := 0; coupon_code text := nullif(trim(coalesce(p->>'coupon','')), '');
   pay text := coalesce(p->>'payment_method', 'cod');
+  loyalty jsonb; want_pts int := greatest(0, coalesce((p->>'points')::int, 0)); pts_used int := 0; pts_disc numeric := 0; pts_earned int := 0;
   o public.orders;
 begin
   if coalesce(trim(p#>>'{customer,name}'), '') = '' or coalesce(trim(p#>>'{customer,phone}'), '') = '' then
@@ -219,18 +264,31 @@ begin
     else coupon_code := null; end if;
   end if;
 
+  select value into loyalty from public.settings where key = 'loyalty';
+  if coalesce((loyalty->>'enabled')::boolean, false) then
+    if want_pts > 0 then
+      if want_pts < coalesce((loyalty->>'min_redeem')::int, 0) then raise exception 'Minimum % points to redeem', loyalty->>'min_redeem'; end if;
+      if want_pts > public.points_balance(p#>>'{customer,phone}') then raise exception 'Not enough points'; end if;
+      pts_used := want_pts;
+      pts_disc := least(subtotal - discount, pts_used * coalesce((loyalty->>'point_value')::numeric, 1));
+    end if;
+    pts_earned := floor((subtotal - discount - pts_disc) / 100.0 * coalesce((loyalty->>'earn_per_100')::numeric, 0));
+  end if;
+
   select value into dsettings from public.settings where key = 'delivery';
   city := trim(coalesce(p#>>'{customer,city}', ''));
   fee := coalesce((dsettings->>'fee')::numeric, 250);
   if dsettings ? 'cities' and (dsettings->'cities') ? city then fee := (dsettings->'cities'->>city)::numeric; end if;
   free_over := coalesce((dsettings->>'free_over')::numeric, 0);
-  if free_over > 0 and (subtotal - discount) >= free_over then fee := 0; end if;
+  if free_over > 0 and (subtotal - discount - pts_disc) >= free_over then fee := 0; end if;
 
   insert into public.orders (customer_name, phone, city, address, notes, items, subtotal, discount, coupon,
-                             gift_bag, gift_fee, delivery_fee, total, payment_method, receipt_url)
+                             gift_bag, gift_fee, delivery_fee, total, payment_method, receipt_url,
+                             gift_message, points_used, points_discount, points_earned)
   values (trim(p#>>'{customer,name}'), trim(p#>>'{customer,phone}'), city, coalesce(p#>>'{customer,address}', ''),
           coalesce(p#>>'{customer,notes}', ''), items, subtotal, discount, coupon_code, gift, gift_fee, fee,
-          subtotal - discount + fee + gift_fee, pay, nullif(p->>'receipt_url', ''))
+          subtotal - discount - pts_disc + fee + gift_fee, pay, nullif(p->>'receipt_url', ''),
+          left(coalesce(p->>'gift_message', ''), 300), pts_used, pts_disc, pts_earned)
   returning * into o;
 
   return to_jsonb(o) - 'admin_note';
@@ -245,6 +303,25 @@ returns jsonb language sql stable security definer set search_path = public as $
   limit 1;
 $$;
 
+-- ── RPC: submit review (only for delivered orders) ────────────────
+create or replace function public.submit_review(p jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare o public.orders; r int := coalesce((p->>'rating')::int, 0);
+begin
+  if r < 1 or r > 5 then raise exception 'Please choose 1 to 5 stars'; end if;
+  select * into o from public.orders
+   where upper(order_no) = upper(trim(p->>'order_no')) and public.phone_key(phone) = public.phone_key(p->>'phone');
+  if not found then raise exception 'Order not found'; end if;
+  if o.status <> 'delivered' then raise exception 'You can review once your order is delivered'; end if;
+  if not exists (select 1 from jsonb_array_elements(o.items) i where i->>'product_id' = p->>'product_id') then raise exception 'This product is not in your order'; end if;
+  insert into public.reviews (product_id, order_no, name, city, rating, body)
+  values (p->>'product_id', o.order_no, left(coalesce(nullif(trim(p->>'name'), ''), split_part(o.customer_name, ' ', 1)), 60), o.city, r, left(coalesce(p->>'body', ''), 1000))
+  on conflict (order_no, product_id) do update set rating = excluded.rating, body = excluded.body, name = excluded.name, approved = false, created_at = now();
+  return jsonb_build_object('ok', true);
+end $$;
+
+grant execute on function public.submit_review(jsonb) to anon, authenticated;
+grant execute on function public.get_points(text) to anon, authenticated;
 grant execute on function public.validate_coupon(text, numeric) to anon, authenticated;
 grant execute on function public.place_order(jsonb) to anon, authenticated;
 grant execute on function public.track_order(text, text) to anon, authenticated;
@@ -277,6 +354,8 @@ insert into public.settings(key,value) values ('trust', '["Handcrafted with love
 insert into public.settings(key,value) values ('hero', '{"eyebrow":"Beauty · Cosmetic · Personal Care","title":"Glow that feels like a garden in","highlight":"bloom.","subtitle":"Handcrafted scrubs, hair oils and lip balms, made in small batches to celebrate the natural beauty in you.","image":"assets/scrub-bundle-400.webp"}'::jsonb) on conflict (key) do nothing;
 insert into public.settings(key,value) values ('delivery', '{"fee":250,"free_over":3000,"cities":{}}'::jsonb) on conflict (key) do nothing;
 insert into public.settings(key,value) values ('payments', '{"cod":true,"easypaisa":{"enabled":true,"title":"Gulistan by AJ","number":""},"bank":{"enabled":false,"bank":"","title":"","account":"","iban":""}}'::jsonb) on conflict (key) do nothing;
+insert into public.settings(key,value) values ('loyalty', '{"enabled":true,"earn_per_100":5,"point_value":1,"min_redeem":100}'::jsonb) on conflict (key) do nothing;
+insert into public.settings(key,value) values ('stories', '[{"title":"New in","image":"assets/bubble-gum-400.webp","text":"Bubble Gum & Cotton Candy — now in big 400g jars.","cta":"Shop new","link":"#/shop/body-scrubs"},{"title":"Pick any 3","image":"assets/scrub-bundle-400.webp","text":"Choose any 3 body scrubs and save on the set.","cta":"Build a bundle","link":"#/p/scrub-bundle-400"},{"title":"Lip balms","image":"assets/balm-cupcake.webp","text":"Fruity balms from Rs 199. All 6 flavours for less.","cta":"Shop balms","link":"#/shop/lip-care"},{"title":"Hair ritual","image":"assets/hair-combo.webp","text":"Herbal Oil + Hair Oil, the perfect pair for your hair.","cta":"See the combo","link":"#/p/hair-combo"},{"title":"How to","image":"assets/kojic-400-info.webp","text":"Massage on damp skin, leave 1–2 minutes, rinse. Glow.","cta":"Shop scrubs","link":"#/shop/body-scrubs"}]'::jsonb) on conflict (key) do nothing;
 
 insert into public.categories(id,name,emoji,image,sort,active) values ('body-scrubs', 'Body Scrubs', '🫙', 'assets/kojic-400.webp', 1, true) on conflict (id) do nothing;
 insert into public.categories(id,name,emoji,image,sort,active) values ('mini-scrubs', 'Mini Scrubs', '🍬', 'assets/cotton-candy-150.webp', 2, true) on conflict (id) do nothing;

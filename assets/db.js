@@ -4,7 +4,7 @@
   const SEED = window.GULISTAN_SEED;
   const LIVE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
   const KEY = "gl_db_v1";
-  const TABLE_KEY = { products: "id", categories: "id", coupons: "code", orders: "id", settings: "key" };
+  const TABLE_KEY = { products: "id", categories: "id", coupons: "code", orders: "id", settings: "key", reviews: "id" };
   let sb = null;
   const bc = "BroadcastChannel" in window ? new BroadcastChannel("gulistan") : null;
 
@@ -23,9 +23,11 @@
     let d;
     try { d = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { d = null; }
     if (!d) {
-      d = { settings: clone(SEED.settings), categories: clone(SEED.categories), products: clone(SEED.products), coupons: clone(SEED.coupons), orders: [], seq: 10000 };
+      d = { settings: clone(SEED.settings), categories: clone(SEED.categories), products: clone(SEED.products), coupons: clone(SEED.coupons), orders: [], reviews: [], seq: 10000 };
       try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
     }
+    d.reviews = d.reviews || [];
+    for (const k of Object.keys(SEED.settings)) if (d.settings[k] == null) d.settings[k] = clone(SEED.settings[k]);
     return d;
   }
   function demoSave(d, ping) {
@@ -51,6 +53,16 @@
     return fee;
   }
 
+  const pkey = (p) => digits(p).slice(-10);
+  function demoPoints(d, phone) {
+    const k = pkey(phone); if (!k) return { balance: 0, pending: 0 };
+    const mine = d.orders.filter((o) => pkey(o.phone) === k);
+    const earned = mine.filter((o) => o.status === "delivered").reduce((a, o) => a + (o.points_earned || 0), 0);
+    const used = mine.filter((o) => o.status !== "cancelled").reduce((a, o) => a + (o.points_used || 0), 0);
+    const pending = mine.filter((o) => ["pending", "confirmed", "shipped"].includes(o.status)).reduce((a, o) => a + (o.points_earned || 0), 0);
+    return { balance: earned - used, pending };
+  }
+
   /* ── init ────────────────────────────────────────────── */
   const ready = (async () => {
     if (!LIVE) return;
@@ -65,16 +77,18 @@
     await ready;
     if (!LIVE) {
       const d = demo();
-      return { settings: d.settings, categories: d.categories.filter((c) => c.active).sort(bySort), products: d.products.filter((p) => p.active).sort(bySort) };
+      return { settings: d.settings, categories: d.categories.filter((c) => c.active).sort(bySort), products: d.products.filter((p) => p.active).sort(bySort),
+        reviews: d.reviews.filter((r) => r.approved).sort((a, b) => b.created_at.localeCompare(a.created_at)) };
     }
-    const [s, c, p] = await Promise.all([
+    const [s, c, p, r] = await Promise.all([
       q(sb.from("settings").select("*")),
       q(sb.from("categories").select("*").eq("active", true).order("sort")),
-      q(sb.from("products").select("*").eq("active", true).order("sort"))
+      q(sb.from("products").select("*").eq("active", true).order("sort")),
+      q(sb.from("reviews").select("id,product_id,name,city,rating,body,verified,created_at").eq("approved", true).order("created_at", { ascending: false }).limit(1000)).catch(() => [])
     ]);
-    const settings = clone(SEED.settings);
-    s.forEach((r) => (settings[r.key] = r.value));
-    return { settings, categories: c, products: p };
+    const settings = clone(SEED.settings); delete settings.admin;
+    s.forEach((x) => (settings[x.key] = x.value));
+    return { settings, categories: c, products: p, reviews: r };
   }
 
   async function validateCoupon(code, subtotal) {
@@ -117,13 +131,24 @@
       const r = couponResult(c, subtotal);
       if (r.valid) { discount = r.discount; coupon = c.code; c.uses = (c.uses || 0) + 1; }
     }
-    const fee = deliveryFee(d.settings, p.customer.city, subtotal - discount);
+    let points_used = 0, points_discount = 0, points_earned = 0; const L = d.settings.loyalty || {};
+    if (L.enabled) {
+      const want = Math.max(0, p.points | 0);
+      if (want > 0) {
+        if (want < (L.min_redeem || 0)) throw new Error("Minimum " + L.min_redeem + " points to redeem");
+        if (want > demoPoints(d, p.customer.phone).balance) throw new Error("Not enough points");
+        points_used = want; points_discount = Math.min(subtotal - discount, want * (L.point_value || 1));
+      }
+      points_earned = Math.floor(((subtotal - discount - points_discount) / 100) * (L.earn_per_100 || 0));
+    }
+    const fee = deliveryFee(d.settings, p.customer.city, subtotal - discount - points_discount);
     d.seq = (d.seq || 10000) + 1;
     const now = new Date().toISOString();
     const o = {
       id: uid(), order_no: "GL-" + d.seq, customer_name: p.customer.name.trim(), phone: p.customer.phone.trim(), city: p.customer.city || "",
       address: p.customer.address || "", notes: p.customer.notes || "", items, subtotal, discount, coupon, gift_bag: !!p.gift_bag, gift_fee,
-      delivery_fee: fee, total: subtotal - discount + fee + gift_fee, payment_method: p.payment_method || "cod", receipt_url: p.receipt_url || null,
+      delivery_fee: fee, total: subtotal - discount - points_discount + fee + gift_fee, payment_method: p.payment_method || "cod", receipt_url: p.receipt_url || null,
+      gift_message: String(p.gift_message || "").slice(0, 300), courier: "", tracking_no: "", points_used, points_discount, points_earned,
       status: "pending", history: [{ status: "pending", at: now }], admin_note: "", created_at: now, updated_at: now
     };
     d.orders.unshift(o);
@@ -136,6 +161,25 @@
     if (LIVE) return q(sb.rpc("track_order", { p_order_no: no, p_phone: phone }));
     const ph = digits(phone).slice(-10);
     return clone(demo().orders.find((o) => o.order_no.toUpperCase() === String(no).trim().toUpperCase() && digits(o.phone).endsWith(ph)) || null);
+  }
+
+  async function getPoints(phone) {
+    await ready;
+    if (!LIVE) return demoPoints(demo(), phone);
+    return q(sb.rpc("get_points", { p_phone: phone }));
+  }
+  async function submitReview(p) {
+    await ready;
+    if (LIVE) return q(sb.rpc("submit_review", { p }));
+    const d = demo(); const r = +p.rating;
+    if (!(r >= 1 && r <= 5)) throw new Error("Please choose 1 to 5 stars");
+    const o = d.orders.find((x) => x.order_no.toUpperCase() === String(p.order_no).trim().toUpperCase() && pkey(x.phone) === pkey(p.phone));
+    if (!o) throw new Error("Order not found");
+    if (o.status !== "delivered") throw new Error("You can review once your order is delivered");
+    if (!o.items.some((i) => i.product_id === p.product_id)) throw new Error("This product is not in your order");
+    d.reviews = d.reviews.filter((x) => !(x.order_no === o.order_no && x.product_id === p.product_id));
+    d.reviews.unshift({ id: uid(), product_id: p.product_id, order_no: o.order_no, name: (p.name || o.customer_name.split(" ")[0]).slice(0, 60), city: o.city, rating: r, body: String(p.body || "").slice(0, 1000), verified: true, approved: false, created_at: new Date().toISOString() });
+    demoSave(d, { type: "change", table: "reviews" }); return { ok: true };
   }
 
   /* ── images ──────────────────────────────────────────── */
@@ -191,12 +235,12 @@
       const d = demo();
       if (table === "settings") return d.settings;
       const rows = clone(d[table] || []);
-      return table === "orders" ? rows : rows.sort(bySort);
+      return table === "orders" || table === "reviews" ? rows : rows.sort(bySort);
     }
     if (table === "settings") { const rows = await q(sb.from("settings").select("*")); const s = clone(SEED.settings); delete s.admin; rows.forEach((r) => (s[r.key] = r.value)); return s; }
     let qq = sb.from(table).select("*");
     if (table === "orders") qq = qq.order("created_at", { ascending: false }).limit(2000);
-    else if (table === "coupons") qq = qq.order("created_at", { ascending: false });
+    else if (table === "coupons" || table === "reviews") qq = qq.order("created_at", { ascending: false });
     else qq = qq.order("sort");
     return q(qq);
   }
@@ -239,6 +283,6 @@
 
   function resetDemo() { localStorage.removeItem(KEY); }
 
-  window.DB = { LIVE, ready, loadStore, validateCoupon, placeOrder, trackOrder, uploadReceipt: (f) => upload("receipts", f, 1100), uploadMedia: (f) => upload("media", f, 1400),
+  window.DB = { LIVE, ready, loadStore, validateCoupon, placeOrder, trackOrder, getPoints, submitReview, uploadReceipt: (f) => upload("receipts", f, 1100), uploadMedia: (f) => upload("media", f, 1400),
     signIn, signOut, session, all, save, remove, saveSetting, onOrders, resetDemo, deliveryFee, couponResult, compressImage, uid };
 })();
