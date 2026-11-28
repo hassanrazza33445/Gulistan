@@ -1111,6 +1111,226 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
   .pc-n{font-size:19px}
 }
 
+
+/* Gulistan Mobile Atelier 3.0 — customer app only, desktop stays independent */
+@media(max-width:1023px){
+  :root{--bg:#faf7f2;--bg2:#f0e8dd;--card:#fffdf9;--line:#e8dfd5;--gold:#92754a;--gold-d:#785e39;--rose:#934c50;--app-rose:#934c50;--app-rose-2:#783d41;--app-soft:#f4e5e4;--tab-h:70px;--safe-t:env(safe-area-inset-top,0px)}
+  body.dark{--app-rose:#b96e76;--app-rose-2:#a45e67;--app-soft:#352426}
+  body{font-size:14px;line-height:1.5}
+  header.top{background:var(--card);border-bottom:1px solid var(--line);padding-top:var(--safe-t);backdrop-filter:none}
+  .hbar{height:62px;grid-template-columns:48px minmax(0,1fr) 48px;gap:0;padding-inline:16px}
+  .hbar .logo b{font-size:27px;letter-spacing:.18em}
+  .hbar .logo small{font-size:12px;letter-spacing:.12em;text-transform:none}
+  .hbar .logo .r{display:block;width:17px;height:32px;margin-right:6px}
+  .hbar .mobile-menu,.hbar .hicons .ib{border:1px solid var(--line);border-radius:13px;background:var(--card);width:42px;height:42px}
+  .hbar .i{width:21px;height:21px}
+  .lux-search-row{padding:0 16px 9px;height:53px;gap:9px}
+  .lux-search{border-radius:13px;min-height:44px;background:var(--bg);color:var(--ink2);font-size:13px}
+  .lux-search span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lux-search-row>.ib{border-radius:13px}
+  body:not([data-app-page="home"]):not([data-app-page="shop"]) .lux-search-row{display:none}
+  .chips{top:calc(115px + var(--safe-t));padding:9px 0;margin-bottom:12px;background:var(--bg)}
+  .chips .hscroll{gap:7px}
+  .chip{height:38px;border-radius:22px;font-size:12px;letter-spacing:0;text-transform:none;padding:0 13px}
+  .chip.on{background:var(--app-rose);border-color:var(--app-rose);color:white}
+  #view{padding-bottom:calc(var(--tab-h) + var(--safe-b) + 18px)}
+  #view[data-page="home"]>.lux-home{order:0}
+  #view[data-page="home"]>.home-best{order:1}
+  #view[data-page="home"]>.home-quiz{order:2}
+  #view[data-page="home"]>.stories{order:3}
+  #view[data-page="home"]>.trust{order:4}
+  #view[data-page="home"]>.home-deal{order:5}
+  #view[data-page="home"]>.home-lips{order:6}
+  #view[data-page="home"]>.home-recent{order:7}
+  #view[data-page="home"]>.home-ritual{order:8}
+  #view[data-page="home"]>.home-story{order:9}
+  #view[data-page="home"]>.igcta{order:10}
+  #view[data-page="home"]>.lux-install{order:11}
+  #view[data-page="home"]>footer{order:12}
+  .lux-home{padding:12px 16px 0}
+  .lux-cats{gap:8px;padding:1px 0 13px}
+  .lux-cat{flex-basis:calc((100% - 32px)/5);min-width:57px}
+  .lux-cat .photo{width:clamp(49px,13.5vw,76px);padding:2px;border-color:#c7a879;margin-bottom:5px;box-shadow:0 3px 8px #2925200b}
+  .lux-cat span{font-size:11px;font-weight:500;line-height:1.2}
+  .app-slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:17px}
+  .app-slides::-webkit-scrollbar{display:none}
+  .app-slides>.lux-hero{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+  .lux-hero{height:clamp(180px,49vw,260px);min-height:0;aspect-ratio:auto;grid-template-columns:minmax(0,54fr) minmax(0,46fr);grid-template-rows:minmax(0,1fr);border-radius:17px;background:linear-gradient(115deg,#f3e5d9,#e0c1b2);box-shadow:0 4px 14px #2925200b}
+  .lux-hero .copy{min-width:0;min-height:0;padding:12px 4px 12px 15px;overflow:hidden}
+  .lux-hero .kicker{font-size:9px;letter-spacing:.08em;color:#654a38}
+  .lux-hero h1{font-size:clamp(30px,8.2vw,47px);line-height:.98;letter-spacing:-.03em;margin:6px 0 12px;overflow-wrap:normal}
+  .lux-hero h1 em{color:#934c50}
+  .lux-hero .btn{height:40px;min-height:40px;padding:0 12px;background:#934c50;border-color:#934c50;border-radius:8px;font-size:12px}
+  .lux-hero .btn svg{width:14px;height:14px}
+  .lux-hero .pic{min-height:0;position:relative;overflow:hidden}
+  .lux-hero .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 64%}
+  .lux-hero .pic:after{background:linear-gradient(90deg,#d9b9a326,transparent 30%)}
+  .app-slide-controls{display:flex;align-items:center;justify-content:center;gap:4px;margin:2px 0 0;height:27px}
+  .app-slide-controls button{height:27px;width:27px;display:grid;place-items:center}
+  .app-slide-controls button:before{content:"";width:6px;height:6px;border-radius:8px;background:var(--line);transition:width .2s,background .2s}
+  .app-slide-controls button[aria-current="true"]:before{width:19px;background:var(--app-rose)}
+  .app-benefits{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 10px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:3px}
+  .app-benefits span{display:flex;align-items:center;justify-content:center;gap:5px;font-size:10px;color:var(--ink2);flex:1;text-align:center;line-height:1.2}
+  .app-benefits span+span{border-left:1px solid var(--line)}
+  .app-benefits .i{width:16px;height:16px;color:var(--gold-d)}
+  .app-reward{margin-top:10px;display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:13px;border:1px solid #c6a87d;background:linear-gradient(110deg,#332a23,#554437);color:#fff4e4}
+  .app-reward .seal{width:35px;height:35px;display:grid;place-items:center;border-radius:50%;border:1px solid #c6a87d;color:#efce91;flex-shrink:0}
+  .app-reward .seal .i{width:19px;height:19px}
+  .app-reward .tx{flex:1;min-width:0}
+  .app-reward b{display:block;font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.05}
+  .app-reward small{font-size:11px;color:#e4d2b7;display:block;margin-top:3px}
+  .app-reward>.i{width:18px;height:18px;color:#efce91}
+  .sec{padding-top:22px}
+  .sec-h{margin-bottom:11px}
+  .sec-h h2{font-size:30px;line-height:1.02}
+  .sec-h h2 em{color:var(--app-rose)}
+  .sec-h .link{color:var(--app-rose);font-size:12px;padding:10px 0;min-height:40px;display:inline-flex;align-items:center}
+  .home-best .hscroll,.grid{gap:10px}
+  .pc{display:flex;flex-direction:column;min-width:0;padding:5px;border-radius:14px;box-shadow:0 3px 12px #29252007;overflow:hidden}
+  .pc-im{aspect-ratio:1.06;border-radius:10px;flex:none}
+  .pc-im img{object-position:center}
+  .pc .heart{width:36px;height:36px;right:5px;top:5px;background:var(--card)}
+  .pc .tag{font-size:9px;font-weight:500;border-radius:5px;background:var(--card);letter-spacing:0}
+  .pc .tag.sale,.pc .tag.deal,.pc .tag.new{background:var(--app-rose);color:#fff}
+  .pc-b{display:flex;flex-direction:column;flex:1;padding:8px 5px 5px}
+  .pc-n{font-size:14px;line-height:1.25;min-height:2.5em;font-weight:600}
+  .pc-s{font-size:11px;line-height:1.35;min-height:1.35em}
+  .pc .rate{font-size:11px;gap:3px}
+  .pc-foot{display:flex;flex-direction:column;gap:7px;margin-top:auto;padding-top:7px;align-items:stretch}
+  .pc .price{margin:0;gap:5px;min-height:20px}
+  .pc .price b{font-size:15px;font-weight:600}
+  .pc .price s,.pc .price .off{font-size:10px}
+  .pc-im>.qadd{display:none}
+  .pc .desktop-add{display:flex;position:static;width:100%;height:36px;min-height:36px;border-radius:8px;background:var(--app-rose);color:white;font-size:12px;font-weight:500;gap:6px;box-shadow:none}
+  .pc .desktop-add .i{width:15px;height:15px}
+  .btn{border-radius:10px;letter-spacing:0;text-transform:none;font-size:14px;font-weight:500;min-height:44px}
+  .btn.dark{background:var(--app-rose);border-color:var(--app-rose);color:#fff}
+  .btn.dark:before{background:var(--app-rose-2)}
+  .qband{padding:17px;border-radius:15px;background:linear-gradient(115deg,#f3e2dc,#ead0cb);color:#292520;gap:10px;min-height:0}
+  .qband .eyebrow{color:#934c50!important;font-size:10px;letter-spacing:.09em}
+  .qband .orb,.qband .rose-bg{opacity:.16;pointer-events:none}
+  .qband h3{font-size:32px;line-height:1.02;margin-top:5px!important}
+  .qband h3 em{color:#934c50}
+  .qband p{font-size:13px;color:#594840;margin-top:7px!important;font-weight:400}
+  .qband .btn{justify-self:start;height:40px;min-height:40px;background:#934c50;border-color:#934c50;color:white;padding:0 16px;font-size:13px}
+  .stories{padding:0 16px 6px;gap:12px;margin-top:20px}
+  .sty{width:60px;font-size:11px;opacity:1;animation:none}
+  .sty .rg{width:60px;height:60px}
+  .trust{margin:12px 0 0;padding:8px 0}
+  .trust .marq span{font-size:14px}
+  .deal{border-radius:15px}
+  .deal .im{aspect-ratio:1.75}
+  .deal .tx{padding:18px}
+  .deal h3{font-size:32px;margin:8px 0}
+  .deal p{font-size:13px}
+  .deal .btn{margin-top:14px;height:42px}
+  .rit{padding:16px;border-radius:12px}
+  .rit p{font-size:13px}
+  .story{gap:15px}
+  .story .im{aspect-ratio:1.65}
+  .story h2{font-size:33px}
+  .story p{font-size:14px}
+  .igcta{padding:25px 16px;margin-top:24px}
+  footer.ft{padding:25px 16px 25px}
+  footer .flogo{width:138px;margin-bottom:9px}
+  footer .fg{gap:18px;margin-top:17px}
+  footer a{font-size:13px}
+  footer .copy{margin-top:18px}
+  .tabs{background:var(--card);border-top:1px solid var(--line);box-shadow:0 -5px 20px #2925200b;padding-inline:8px;gap:2px}
+  .tabs a{font-size:11px;font-weight:500;gap:3px}
+  .tabs a svg{width:22px;height:22px}
+  .tabs a.on{color:var(--app-rose)}
+  .tabs a.on svg{transform:none;stroke-width:1.9}
+  .tabs a.on:before{content:"";position:absolute;top:6px;width:46px;height:34px;border-radius:13px;background:var(--app-soft);z-index:-1}
+  .tabs .ind{display:none}
+  .tabs .badge-n{background:var(--app-rose);color:#fff}
+  .wa{display:none}
+  .ph{padding:16px 0 13px}
+  .ph h1{font-size:36px}
+  .toolbar{margin-bottom:10px}
+  .toolbar button{letter-spacing:0;text-transform:none;font-size:12px;min-height:40px}
+  .gal{margin:0 -16px;border-radius:0 0 15px 15px}
+  .gal .track>div{height:clamp(230px,78vw,460px);aspect-ratio:auto}
+  .gal img{object-fit:contain;background:var(--bg2)}
+  .gal .fl{width:44px;height:44px}
+  .pinfo h1{font-size:32px}
+  .pinfo .sz{letter-spacing:.02em;font-size:12px;text-transform:none}
+  .pinfo .price{margin-top:10px}
+  .pinfo .price b{font-size:26px}
+  .pinfo .save{font-size:11px;letter-spacing:0;text-transform:none}
+  .pdesc{font-size:15px;font-weight:400}
+  .bens span{font-size:12px;padding:6px 8px}
+  .fbt,.bpick{border-radius:13px;padding:13px;margin-top:16px}
+  .fbt .it img,.bopt img{border-radius:7px}
+  .acc summary{font-size:13px;font-weight:500;text-transform:none;letter-spacing:0}
+  .buybar{padding:10px 16px calc(10px + var(--safe-b));background:var(--card);box-shadow:0 -5px 18px #2925200c;gap:8px}
+  .buybar .qty{height:48px}
+  .buybar .qty button{width:36px}
+  .buybar .btn{height:48px;padding-inline:8px;font-size:14px;min-width:0;white-space:normal;line-height:1.1}
+  .cartlay #lines{border:1px solid var(--line);border-radius:13px;background:var(--card);padding:0 12px}
+  .ci:last-child{border-bottom:0}
+  .ci{grid-template-columns:70px minmax(0,1fr);gap:10px}
+  .ci .nm{font-size:17px}
+  .ci .rm{padding:7px;right:-5px;top:8px}
+  .qty.sm{height:36px}
+  .qty.sm button{width:33px}
+  .freebar,.sum,.blk,.gift,.coupon,.prof,.menu,.ptscard,.oc,.trk{border-radius:13px}
+  .freebar .fbar,.fbar{height:5px}
+  .coupon input{min-width:0}
+  .coupon button{padding:0 14px;font-size:12px;letter-spacing:0;text-transform:none;color:var(--app-rose)}
+  .sum .r{font-size:14px;gap:8px}
+  .sum .r.t b{font-size:25px}
+  .cartlay .side>.btn{height:50px}
+  .cklay .blk{padding:14px}
+  .cklay .blk h3{font-size:23px;margin-bottom:12px}
+  .f{margin-bottom:12px}
+  .f label{font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--ink2)}
+  .f input,.f select,.f textarea{height:48px;font-size:16px;padding-inline:12px;border-radius:9px}
+  .f textarea{height:auto;min-height:74px}
+  .f2{gap:8px}
+  .f2 .f{min-width:0}
+  .pay label{padding:13px;gap:10px}
+  #placeBtn{height:52px}
+  .ptscard{border:1px solid #c6a87d;padding:17px}
+  .prof{padding:16px}
+  .menu a,.menu button{padding:13px;min-height:50px;font-size:14px}
+  .oc{padding:14px}
+  .st{border-radius:12px;letter-spacing:0;text-transform:none;font-size:11px}
+  .search{padding-top:var(--safe-t);transition:transform .28s var(--ease)}
+  .search .bar{padding:9px 16px;gap:8px;background:var(--card)}
+  .search input{font-family:var(--sans);font-size:16px;min-width:0}
+  .search .res{padding:16px}
+  .sr{opacity:1;animation:none;transform:none;gap:10px}
+  .sr img{border-radius:8px}
+  .sheet{max-height:min(86dvh,86vh);padding:10px 16px calc(20px + var(--safe-b));transition:transform .3s var(--ease)}
+  #added{border-radius:16px;padding:13px;transition:transform .32s var(--ease),opacity .2s}
+  #added .tp img{border-radius:8px}
+  #added .bt .btn{font-size:13px}
+  #added .x{min-width:34px;min-height:34px}
+  #view.enter{animation-duration:.18s}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--gold-d);outline-offset:2px}
+}
+@media(min-width:600px) and (max-width:1023px){
+  .lux-home{padding-inline:24px}
+  .lux-hero{height:260px}
+  .lux-hero h1{font-size:46px}
+  .lux-cat{flex-basis:calc((100% - 40px)/6)}
+  .lux-cat .photo{width:72px}
+  .grid,.home-best .hscroll{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .home-best .hscroll>.pc:nth-of-type(n+5){display:flex}
+  .home-best .hscroll>.pc:nth-of-type(n+7){display:none}
+}
+@media(max-width:360px){
+  .lux-home{padding-inline:12px}
+  .lux-hero h1{font-size:28px}
+  .lux-hero .copy{padding-left:11px}
+  .lux-cat{min-width:54px}
+  .app-benefits{padding-inline:5px}
+  .app-benefits span{font-size:9px}
+  .pc .price b{font-size:14px}
+  .pc-n{font-size:13px}
+}
+
 </style>
 </head>
 <body>
@@ -1143,7 +1363,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
       <a class="ib" href="#/cart" id="bagBtn" aria-label="Bag"><svg class="i"><use href="#i-bag"/></svg><span class="badge-n" id="bagN"></span></a>
     </div>
   </div>
-  <div class="mobile-only lux-search-row"><button class="lux-search" onclick="openSearch()" aria-label="Search products"><svg class="i"><use href="#i-search"/></svg><span>Discover your beauty ritual</span></button><a class="ib" href="#/wishlist" aria-label="Wishlist"><svg class="i"><use href="#i-heart"/></svg></a></div>
+  <div class="mobile-only lux-search-row"><button class="lux-search" onclick="openSearch()" aria-label="Search products"><svg class="i"><use href="#i-search"/></svg><span>Discover your beauty ritual</span></button><a class="ib" href="#/wishlist" aria-label="Wishlist"><svg class="i"><use href="#i-heart"/></svg><span class="badge-n" id="wishMobile"></span></a></div>
 </header>
 
 <main id="view"></main>
@@ -1271,6 +1491,7 @@ function route(force) {
   closeSheets(); closeSearch(true); hideAdded(); if (typeof closeLB === "function" && $("#lb.on")) closeLB();
   const v = $("#view");
   v.dataset.page = page || "home";
+  document.body.dataset.appPage = page || "home";
   const map = { "": home, shop: () => shop(a), p: () => product(a), cart, checkout, success: () => success(a), orders, track: () => track(a, b), review: () => reviewPage(a, b), account, wishlist, story, faq };
   (map[page] || home)();
   if (!sameView) { v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); scrollToY(scrollMem[h] && page === "shop" ? scrollMem[h] : 0); }
@@ -1282,7 +1503,7 @@ function route(force) {
   afterRender();
 }
 function setTab(t) {
-  const el = $(`.tabs a[data-tab="${t}"]`); $$(".tabs a").forEach((x) => x.classList.toggle("on", x === el));
+  const el = $(`.tabs a[data-tab="${t}"]`); $$(".tabs a").forEach((x) => { x.classList.toggle("on", x === el); if(x===el)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current"); });
   if (el) { const r = el.getBoundingClientRect(); $("#ind").style.left = r.left + r.width / 2 - 14 + "px"; }
 }
 window.addEventListener("resize", () => setTab($(".tabs a.on")?.dataset.tab));
@@ -1324,10 +1545,16 @@ function home() {
   const mobileCats = [...cats].sort((a,b) => (catOrder.includes(a.id) ? catOrder.indexOf(a.id) : 99) - (catOrder.includes(b.id) ? catOrder.indexOf(b.id) : 99));
   const catLabels = {"body-scrubs":"Scrubs","hair-care":"Hair oil","lip-care":"Lip care","skin-care":"Rose water","mini-scrubs":"Mini scrubs","deals":"Bundles"};
   const defaultHero = !hero.title || hero.title === GULISTAN_SEED.settings.hero.title;
+  const appSlides = [{kicker:defaultHero ? "Handcrafted beauty" : hero.eyebrow || "Handcrafted beauty",title:defaultHero ? "Naturally" : hero.title,em:defaultHero ? "Beautiful." : hero.highlight || "",image:hero.image || "assets/scrub-bundle-400.webp",link:"#/shop",cta:"Shop collection"}];
+  if(deal) appSlides.push({kicker:"Mix & match",title:"Your beauty",em:"Your bundle.",image:deal.images?.[0],link:"#/p/"+deal.id,cta:"Build a bundle"});
+  const hair=mobileCats.find(c=>c.id==="hair-care");if(hair) appSlides.push({kicker:"Hair care",title:"A little",em:"self-care.",image:hair.image,link:"#/shop/hair-care",cta:"Explore hair care"});
   render(`
   <section class="lux-home" aria-label="Shop collections and featured products">
     <div class="lux-cats" data-lenis-prevent>${mobileCats.map(c => `<a class="lux-cat" href="#/shop/${esc(c.id)}"><div class="photo"><img src="${esc(c.image)}" alt="" loading="lazy"/></div><span>${esc(catLabels[c.id] || c.name)}</span></a>`).join("")}</div>
-    <div class="lux-hero"><div class="copy"><span class="kicker">${defaultHero ? "Handcrafted beauty" : esc(hero.eyebrow || "Handcrafted beauty")}</span><h1>${defaultHero ? "Naturally" : esc(hero.title)}<em>${defaultHero ? "Beautiful." : esc(hero.highlight || "")}</em></h1><a class="btn dark" href="#/shop">Shop now ${ico("chev")}</a></div><div class="pic"><img src="${esc(hero.image || "assets/scrub-bundle-400.webp")}" alt="Gulistan beauty products" fetchpriority="high"/></div></div>
+    <div class="app-slides" id="appSlides" aria-label="Featured collections" onscroll="appSlideScroll()">${appSlides.map((x,i)=>`<article class="lux-hero"><div class="copy"><span class="kicker">${esc(x.kicker)}</span><h1>${esc(x.title)}<em>${esc(x.em)}</em></h1><a class="btn dark" href="${esc(x.link)}">${esc(x.cta)} ${ico("chev")}</a></div><div class="pic"><img src="${esc(x.image || "assets/rose.png")}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} /></div></article>`).join("")}</div>
+    ${appSlides.length>1 ? `<div class="app-slide-controls" aria-label="Select promotion">${appSlides.map((x,i)=>`<button type="button" aria-label="Promotion ${i+1}" aria-current="${i===0}" onclick="appSlideTo(${i})"></button>`).join("")}</div>` : ""}
+    <div class="app-benefits"><span>${ico("leaf")} Handcrafted</span>${st.payments?.cod !== false ? `<span>${ico("truck")} Cash on delivery</span>` : `<span>${ico("truck")} Pakistan delivery</span>`}<span>${ico("heart")} Cruelty free</span></div>
+    ${loyalty().enabled ? `<a class="app-reward" href="#/account"><span class="seal">${ico("leaf")}</span><span class="tx"><b>Rose Rewards</b><small>Earn Rose Points with your orders</small></span>${ico("chev")}</a>` : ""}
   </section>
   ${stories.length ? `<div class="stories" data-lenis-prevent>${stories.map((x, i) => `<button class="sty ${seen.includes(x.title + x.image) ? "seen" : ""}" style="animation-delay:${0.2 + i * 0.06}s" onclick="openStory(${i})"><div class="rg"><i style="background-image:url('${esc(x.image)}')"></i></div><span>${esc(x.title)}</span></button>`).join("")}</div>` : ""}
   <section class="wrap hero">
@@ -1385,6 +1612,8 @@ function home() {
   ${footer()}`);
   const c = $("[data-count]"); if (c) countUp(c, +c.dataset.count, "%");
 }
+function appSlideTo(i){const el=$("#appSlides");if(!el)return;el.scrollTo({left:i*el.clientWidth,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
+function appSlideScroll(){const el=$("#appSlides");if(!el||!el.clientWidth)return;const i=Math.round(el.scrollLeft/el.clientWidth);$(".app-slide-controls button").forEach((b,j)=>b.setAttribute("aria-current",String(i===j)));}
 function storyBlock() {
   return `<div class="story"><div class="im rv" data-r><img src="assets/gift-bag-3.webp" alt="Gulistan gift bag" loading="lazy"/></div>
     <div data-r style="--d:.1s"><div class="eyebrow">Our story</div><h2>Beauty that feels like a garden in <em>bloom</em></h2>
@@ -1555,7 +1784,7 @@ function cartCalc(city) {
 function updateBadges() {
   const n = S.cart.reduce((a, c) => a + c.qty, 0);
   [$("#bagN"), $("#bagN2")].forEach((b) => { b.textContent = n; b.classList.toggle("show", n > 0); });
-  const w = $("#wishN"); w.textContent = S.wish.length; w.classList.toggle("show", S.wish.length > 0);
+  [$("#wishN"), $("#wishMobile")].filter(Boolean).forEach(w => { w.textContent = S.wish.length; w.classList.toggle("show", S.wish.length > 0); });
 }
 
 /* ════════════ CART PAGE ════════════ */
@@ -1753,7 +1982,7 @@ function fmtDate(d, time) { if (!d) return ""; const x = new Date(d); return x.t
 
 /* ════════════ ACCOUNT ════════════ */
 function isInstalled() { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
-function luxMenu() { sheet(`<h3>Gulistan by AJ</h3><div class="lux-menu"><a href="#/shop" onclick="closeSheets()">${ico("grid")} Shop all</a><a href="#/wishlist" onclick="closeSheets()">${ico("heart")} Wishlist</a><a href="#/orders" onclick="closeSheets()">${ico("box")} My orders</a><a href="#/account" onclick="closeSheets()">${ico("user")} Profile & Rose Points</a><a href="#/story" onclick="closeSheets()">${ico("leaf")} Our story</a>${isInstalled() ? "" : `<button onclick="closeSheets();installApp()">${ico("dl")} Install app</button>`}</div>`); }
+function luxMenu() { sheet(`<h3>Gulistan by AJ</h3><div class="lux-menu"><a href="#/shop" onclick="closeSheets()">${ico("grid")} Shop all</a><a href="#/wishlist" onclick="closeSheets()">${ico("heart")} Wishlist</a><a href="#/orders" onclick="closeSheets()">${ico("box")} My orders</a><a href="#/account" onclick="closeSheets()">${ico("user")} Profile & Rose Points</a><a href="#/story" onclick="closeSheets()">${ico("leaf")} Our story</a><a href="https://wa.me/${waNum()}" target="_blank" rel="noopener" onclick="closeSheets()">${ico("phone")} WhatsApp support</a>${isInstalled() ? "" : `<button onclick="closeSheets();installApp()">${ico("dl")} Install app</button>`}</div>`); }
 let deferredInstall = null;
 window.addEventListener("appinstalled", () => { deferredInstall = null; document.querySelector(".lux-install")?.setAttribute("hidden",""); toast("Gulistan installed"); });
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
