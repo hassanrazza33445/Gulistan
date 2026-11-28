@@ -2025,34 +2025,24 @@ function waOrderLink(o) {
   const number=waNum();if(!/^[1-9]\d{7,14}$/.test(number))return "";
   const t = [
     "🌹 *GULISTAN by AJ*",
-    "*NEW ORDER REQUEST*",
+    "*Order #"+String(o.order_no).replace(/^#/,"")+"*",
     "",
-    "Assalam o Alaikum! I would like to confirm my order.",
-    "",
-    "*Order No:* "+o.order_no,
-    "",
-    "*ORDER DETAILS*",
     lines,
     "",
-    "*PAYMENT SUMMARY*",
-    "Subtotal: "+rs(o.subtotal),
     ...(o.discount?["Discount: −"+rs(o.discount)]:[]),
-    ...(o.points_discount?["Rose Points discount: −"+rs(o.points_discount)]:[]),
+    ...(o.points_discount?["Rose Points: −"+rs(o.points_discount)]:[]),
     ...(o.gift_fee?["Gift bag: "+rs(o.gift_fee)]:[]),
     "Delivery: "+(o.delivery_fee?rs(o.delivery_fee):"Free"),
-    "*GRAND TOTAL: "+rs(o.total)+"*",
-    "Payment method: "+pm,
-    ...(o.receipt_url?["Payment receipt: attached with order"]:[]),
+    "*Total: "+rs(o.total)+"* · "+pm,
     "",
-    "*DELIVERY DETAILS*",
-    "Name: "+o.customer_name,
-    "Phone: "+o.phone,
-    "City: "+o.city,
-    "Address: "+o.address,
+    "*Delivery details*",
+    o.customer_name+" | "+o.phone,
+    o.address+", "+o.city,
+    ...(o.receipt_url?["Receipt: Attached with order"]:[]),
     ...(o.gift_message?["Gift message: "+o.gift_message]:[]),
-    ...(o.notes?["Order note: "+o.notes]:[]),
+    ...(o.notes?["Note: "+o.notes]:[]),
     "",
-    "Please confirm my order and delivery details. Thank you! 🌹"
+    "Kindly confirm my order. Thank you! 🌹"
   ].join("\n");
   return "https://wa.me/" + number + "?text=" + encodeURIComponent(t);
 }
