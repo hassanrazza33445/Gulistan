@@ -101,8 +101,11 @@
     await ready;
     if (LIVE) return q(sb.rpc("place_order", { p }));
     const d = demo();
+    if(p.request_id){const previous=d.orders.find(o=>o.request_id===p.request_id);if(previous)return clone(previous);}
     if (!p.customer?.name?.trim() || !p.customer?.phone?.trim()) throw new Error("Name and phone are required");
     if (!p.items?.length) throw new Error("Your bag is empty");
+    if(digits(p.customer.phone).length<10||!p.customer.city||String(p.customer.address||"").trim().length<6)throw new Error("Complete delivery details");
+    const pay=d.settings.payments||{};if(!((p.payment_method==="cod"&&pay.cod!==false)||(p.payment_method==="easypaisa"&&pay.easypaisa?.enabled&&pay.easypaisa.number)||(p.payment_method==="bank"&&pay.bank?.enabled&&(pay.bank.account||pay.bank.iban))))throw new Error("Payment method unavailable");
     let subtotal = 0; const items = [];
     for (const it of p.items) {
       const prod = d.products.find((x) => x.id === it.product_id && x.active);
@@ -114,7 +117,7 @@
         let tot = 0;
         for (const s of it.selections || []) {
           if (!prod.bundle.options.includes(s.product_id)) throw new Error("Invalid bundle selection");
-          const sp = d.products.find((x) => x.id === s.product_id); tot += s.qty;
+          const sp = d.products.find((x) => x.id === s.product_id && x.active);if(!sp||!Number.isInteger(s.qty)||s.qty<=0)throw new Error("Invalid bundle selection");if(sp.stock!=null&&sp.stock<s.qty*qty)throw new Error(sp.name+" is out of stock");if(sp.stock!=null)sp.stock-=s.qty*qty;tot += s.qty;
           selections.push({ product_id: s.product_id, name: sp ? sp.name : s.product_id, qty: s.qty });
         }
         if (tot !== prod.bundle.pick) throw new Error("Please pick " + prod.bundle.pick + " items for " + prod.name);
@@ -129,7 +132,7 @@
     if (p.coupon) {
       const c = d.coupons.find((x) => x.code.toUpperCase() === p.coupon.trim().toUpperCase());
       const r = couponResult(c, subtotal);
-      if (r.valid) { discount = r.discount; coupon = c.code; c.uses = (c.uses || 0) + 1; }
+      if (!r.valid) throw new Error(r.message);discount = r.discount; coupon = c.code; c.uses = (c.uses || 0) + 1;
     }
     let points_used = 0, points_discount = 0, points_earned = 0; const L = d.settings.loyalty || {};
     if (L.enabled) {
@@ -145,7 +148,7 @@
     d.seq = (d.seq || 10000) + 1;
     const now = new Date().toISOString();
     const o = {
-      id: uid(), order_no: "GL-" + d.seq, customer_name: p.customer.name.trim(), phone: p.customer.phone.trim(), city: p.customer.city || "",
+      id: uid(), request_id:p.request_id||null, order_no: "GL-" + d.seq, customer_name: p.customer.name.trim(), phone: p.customer.phone.trim(), city: p.customer.city || "",
       address: p.customer.address || "", notes: p.customer.notes || "", items, subtotal, discount, coupon, gift_bag: !!p.gift_bag, gift_fee,
       delivery_fee: fee, total: subtotal - discount - points_discount + fee + gift_fee, payment_method: p.payment_method || "cod", receipt_url: p.receipt_url || null,
       gift_message: String(p.gift_message || "").slice(0, 300), courier: "", tracking_no: "", points_used, points_discount, points_earned,
@@ -159,8 +162,8 @@
   async function trackOrder(no, phone) {
     await ready;
     if (LIVE) return q(sb.rpc("track_order", { p_order_no: no, p_phone: phone }));
-    const ph = digits(phone).slice(-10);
-    return clone(demo().orders.find((o) => o.order_no.toUpperCase() === String(no).trim().toUpperCase() && digits(o.phone).endsWith(ph)) || null);
+    const ph = digits(phone).slice(-10);if(ph.length!==10)return null;
+    return clone(demo().orders.find((o) => o.order_no.toUpperCase() === String(no).trim().toUpperCase() && pkey(o.phone)===ph) || null);
   }
 
   async function getPoints(phone) {
