@@ -1941,8 +1941,8 @@ function checkout() {
   <div class="side"><div class="blk" style="padding:18px"><h3 style="margin-bottom:8px">Order summary</h3>
     ${c.lines.map((l) => `<div style="display:flex;gap:12px;align-items:center;padding:8px 0"><div style="position:relative"><img src="${esc(l.p.images?.[0] || "")}" style="width:46px;height:56px;object-fit:cover" alt=""/><span class="badge-n show" style="top:-6px;right:-6px">${l.qty}</span></div><div style="flex:1;font-size:14px;line-height:1.25">${esc(l.p.name)}<div class="muted" style="font-size:11px">${esc(l.p.size || "")}</div></div><span style="font-size:14px">${rs(l.p.price * l.qty)}</span></div>`).join("")}
     <div id="ckSum">${summary(c, true)}</div></div>
-    <button class="btn dark block" id="placeBtn" onclick="placeOrder()">Place order</button>
-    <p class="muted" style="font-size:12px;text-align:center;margin-top:12px">${ico("leaf")} We'll confirm your order on WhatsApp</p>
+    <button class="btn dark block" id="placeBtn" onclick="placeOrder()">Place order &amp; WhatsApp ${ico("chev")}</button>
+    <p class="muted" style="font-size:12px;text-align:center;margin-top:12px">${ico("leaf")} After placing your order, WhatsApp will open with your order details ready to send.</p>
     ${DB.LIVE ? "" : `<p class="demo-note">Demo mode · orders are saved in this browser</p>`}
   </div></div></section><div style="height:40px"></div>`);
   $("#payBox input[name=pay]").forEach((radio)=>radio.addEventListener("change",()=>{if(!radio.checked)return;S.pay=radio.value; $("#payBox label[data-k]").forEach(x=>x.classList.toggle("on",x.dataset.k===S.pay));}));
@@ -1990,14 +1990,17 @@ async function placeOrder() {
     const o = await DB.placeOrder({ request_id:orderRequest, customer: data, items: S.cart.map((c) => ({ product_id: c.id, qty: c.qty, selections: c.selections })), gift_bag: S.gift, coupon: S.coupon?.valid ? S.coupon.code : null, payment_method: S.pay, receipt_url, gift_message: S.isGift ? S.giftMsg.trim() : "", points: cc.ptsUse || 0 });
     S.lastOrder = o; checkoutDraft={};orderRequest=null;S.myOrders.unshift({ order_no: o.order_no, phone: data.phone, total: o.total, created_at: o.created_at, status: o.status }); ls.set("gl_my_orders", S.myOrders.slice(0, 50));
     S.cart = []; S.gift = false; S.coupon = null; if(S.receipt?.url)URL.revokeObjectURL(S.receipt.url);S.receipt = null; S.isGift = false; S.giftMsg = ""; S.usePts = false; S.pts = null; saveCart();
-    location.hash = "#/success/" + o.order_no;
-  } catch (e) { toast(e.message || "Could not place order"); btn.disabled = false; btn.textContent = "Place order"; } finally {submitting=false;}
+    location.hash = "#/success/" + encodeURIComponent(o.order_no);
+    redirectOrderWhatsApp(o);
+  } catch (e) { toast(e.message || "Could not place order"); btn.disabled = false; btn.textContent = "Place order & WhatsApp"; } finally {submitting=false;}
 }
 
 /* ════════════ SUCCESS ════════════ */
 function success(no) {
   const o = S.lastOrder && S.lastOrder.order_no === no ? S.lastOrder : null;
   const saved = S.myOrders.find(x=>x.order_no===no);
+  let waLink=o?waOrderLink(o):"";if(!waLink&&saved){try{waLink=sessionStorage.getItem("gl_wa_"+no)||"";}catch{}}
+  if(!o&&!saved)return render(`<section class="wrap"><div class="empty"><h3>Order not found</h3><a class="btn dark" href="#/orders">My orders</a></div></section>`);
   render(`<section class="wrap succ"><svg class="chk" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path d="M30 52l13 13 27-29"/></svg>
     <div class="eyebrow" style="justify-content:center;margin-top:24px">Thank you${o ? ", " + esc(o.customer_name.split(" ")[0]) : ""}</div>
     <h1>Your order is <em style="color:var(--gold)">blooming</em></h1>
@@ -2005,19 +2008,53 @@ function success(no) {
     ${!o&&saved?`<p class="muted" style="margin-top:16px">Total ${rs(saved.total)} · ${esc(STATUS_TXT[saved.status]||saved.status)}</p>`:""}
     ${o ? `<p class="muted" style="margin-top:16px">Total ${rs(o.total)} · ${o.payment_method === "cod" ? "Cash on Delivery" : o.payment_method === "easypaisa" ? "EasyPaisa" : "Bank transfer"}</p>` : ""}
     ${o && o.points_earned ? `<div class="ptscard" style="max-width:360px;margin:18px auto 0;text-align:left"><div><small>Rose Points on delivery</small><b>+${o.points_earned}</b></div><span style="font-size:30px">🌹</span></div>` : ""}
-    <p style="max-width:380px;margin:16px auto 0;color:var(--ink2);font-weight:300">Send your order on WhatsApp so we can confirm it faster.</p>
+    <p style="max-width:380px;margin:16px auto 0;color:var(--ink2);font-weight:300">Your order details are ready on WhatsApp. Tap Send in WhatsApp to request confirmation. If WhatsApp did not open, use the button below.</p>
     <div style="display:grid;gap:10px;max-width:360px;margin:26px auto 0">
-      ${o ? `<a class="btn dark" href="${waOrderLink(o)}" target="_blank" rel="noopener" style="background:#25D366;border-color:#25D366">${ico("wa")} Send on WhatsApp</a>` : ""}
+      ${waLink ? `<a class="btn dark" href="${esc(waLink)}" style="background:#168044;border-color:#168044">${ico("wa")} Open WhatsApp again</a>` : ""}
       <a class="btn line" href="#/track/${esc(no)}/${esc(S.profile.phone || "")}">Track order</a>
       <a class="link" href="#/shop" style="margin:8px auto 0">Continue shopping</a></div></section>`);
   $$(".btn svg use[href='#i-wa']").forEach((u) => (u.parentNode.style.fill = "#fff", u.parentNode.style.stroke = "none"));
   petals(); confetti(0);
 }
+function redirectOrderWhatsApp(o){
+  try{const url=waOrderLink(o);if(!url){toast("WhatsApp number unavailable. Contact support.");return;}try{sessionStorage.setItem("gl_wa_"+o.order_no,url);}catch{};location.assign(url);}catch(e){console.warn("WhatsApp redirect unavailable",e);toast("Use the WhatsApp button on your order page.");}
+}
 function waOrderLink(o) {
   const lines = o.items.map((i) => `• ${i.qty}× ${i.name}${i.size ? " (" + i.size + ")" : ""}${i.selections?.length ? "\n   ↳ " + i.selections.map((s) => s.qty + "× " + s.name).join(", ") : ""} — ${rs(i.line_total)}`).join("\n");
   const pm = { cod: "Cash on Delivery", easypaisa: "EasyPaisa", bank: "Bank transfer" }[o.payment_method] || o.payment_method;
-  const t = `Assalam o Alaikum! 🌹\nI just placed an order on Gulistan.\n\n*Order:* ${o.order_no}\n\n${lines}\n\nSubtotal: ${rs(o.subtotal)}${o.discount ? `\nDiscount: −${rs(o.discount)}` : ""}${o.gift_fee ? `\nGift bag: ${rs(o.gift_fee)}` : ""}\nDelivery: ${o.delivery_fee ? rs(o.delivery_fee) : "Free"}\n*Total: ${rs(o.total)}*\n\n*Name:* ${o.customer_name}\n*Phone:* ${o.phone}\n*City:* ${o.city}\n*Address:* ${o.address}\n*Payment:* ${pm}${o.receipt_url ? "\n*Receipt:* " + (o.receipt_url.startsWith("data:") ? "attached in app" : o.receipt_url) : ""}${o.gift_message ? "\n*Gift message:* " + o.gift_message : ""}${o.points_used ? "\n*Rose Points used:* " + o.points_used : ""}${o.notes ? "\n*Note:* " + o.notes : ""}`;
-  return "https://wa.me/" + waNum() + "?text=" + encodeURIComponent(t);
+  const number=waNum();if(!/^[1-9]\d{7,14}$/.test(number))return "";
+  const t = [
+    "🌹 *GULISTAN by AJ*",
+    "*NEW ORDER REQUEST*",
+    "",
+    "Assalam o Alaikum! I would like to confirm my order.",
+    "",
+    "*Order No:* "+o.order_no,
+    "",
+    "*ORDER DETAILS*",
+    lines,
+    "",
+    "*PAYMENT SUMMARY*",
+    "Subtotal: "+rs(o.subtotal),
+    ...(o.discount?["Discount: −"+rs(o.discount)]:[]),
+    ...(o.points_discount?["Rose Points discount: −"+rs(o.points_discount)]:[]),
+    ...(o.gift_fee?["Gift bag: "+rs(o.gift_fee)]:[]),
+    "Delivery: "+(o.delivery_fee?rs(o.delivery_fee):"Free"),
+    "*GRAND TOTAL: "+rs(o.total)+"*",
+    "Payment method: "+pm,
+    ...(o.receipt_url?["Payment receipt: attached with order"]:[]),
+    "",
+    "*DELIVERY DETAILS*",
+    "Name: "+o.customer_name,
+    "Phone: "+o.phone,
+    "City: "+o.city,
+    "Address: "+o.address,
+    ...(o.gift_message?["Gift message: "+o.gift_message]:[]),
+    ...(o.notes?["Order note: "+o.notes]:[]),
+    "",
+    "Please confirm my order and delivery details. Thank you! 🌹"
+  ].join("\n");
+  return "https://wa.me/" + number + "?text=" + encodeURIComponent(t);
 }
 
 /* ════════════ ORDERS / TRACK ════════════ */
